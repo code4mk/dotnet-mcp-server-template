@@ -68,7 +68,7 @@ is reported by variable name.
 | `OIDC_*` | | Identity provider: discovery URL, client id and secret, scopes, claims |
 | `AUTH_*` | | Token signing key and lifetimes, allowed redirect URIs, consent |
 | `REDIS_*` | `localhost:6379` | Redis holding the sign-ins (required unless `AUTH_ENABLE=false`): host, port, user, password, database, TLS, cluster |
-| `SAMPLE_API_*` | | Example external API client; one `{PREFIX}_*` set per API |
+| `SAMPLE_API_BASE_URL` | | Example external API client; one `{PREFIX}_*` set per API |
 
 Details: [configuration guide](docs/development/configuration-and-environments.md).
 

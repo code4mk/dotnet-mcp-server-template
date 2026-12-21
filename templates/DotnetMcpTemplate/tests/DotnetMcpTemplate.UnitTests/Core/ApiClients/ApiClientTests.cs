@@ -68,7 +68,7 @@ public sealed class ApiClientTests
     public void Settings_errors_name_the_variables()
     {
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["CRM_BASE_URL"] = "not-a-url", ["CRM_AUTH"] = "api_key" })
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["CRM_BASE_URL"] = "not-a-url" })
             .Build();
 
         var exception = Assert.Throws<InvalidOperationException>(() => ApiClientRegistration.ReadSettings(configuration, "CRM"));
@@ -77,10 +77,15 @@ public sealed class ApiClientTests
     }
 
     [Fact]
-    public void Default_headers_are_parsed()
+    public void Credentials_the_chosen_auth_needs_are_required()
     {
-        var settings = new ApiClientSettings { Headers = "X-Tenant=acme; X-Env = test" };
-        Assert.Equal("acme", settings.DefaultHeaders["X-Tenant"]);
-        Assert.Equal("test", settings.DefaultHeaders["x-env"]);
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["CRM_BASE_URL"] = "https://crm.test/" })
+            .Build();
+
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => ApiClientRegistration.ReadSettings(configuration, "CRM", ApiAuthTypes.ApiKey));
+
+        Assert.Contains("CRM_API_KEY", exception.Message);
     }
 }

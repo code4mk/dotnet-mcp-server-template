@@ -35,8 +35,9 @@ First release.
   store and your own code; configured by parts (`REDIS_HOST` with one or several hosts, `REDIS_PORT`, `REDIS_USER`,
   `REDIS_PASSWORD`, `REDIS_DATABASE`, `REDIS_SSL`, `REDIS_CLUSTER`); `IRedisConnectionFactory` to connect any vendor
   with code (Azure Entra ID, AWS, GCP, client certificates); `redis` check in `GET /health`.
-- **Typed API clients** (`ApiClient` base) with env-configured auth (`bearer`, `api_key`, `basic`,
-  `client_credentials`, user token), retries, circuit breaker, timeouts, correlation ids.
+- **Typed API clients** (`ApiClient` base): a base URL per client, the auth chosen at registration (`bearer`,
+  `api_key`, `basic`, `client_credentials`, the user's IdP token) with its credentials from the environment, retries,
+  circuit breaker, timeouts, correlation ids.
 - **Settings:** `.env` (DotNetEnv) plus typed settings validated at startup; `APP_PORT`, `APP_URL`; dual-stack
   listening (`localhost`, `127.0.0.1`, `[::1]`); startup logs the public URL; minimal JSON server info at `/`.
 - **Dev loop:** `dotnet watch` and `pnpm run watch`; rebuilt MCP App bundles are served without a restart.

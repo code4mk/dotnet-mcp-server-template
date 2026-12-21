@@ -13,7 +13,7 @@ public static class IntegrationsSetup
         services.AddHttpContextAccessor();
 
         services.AddApiClient<ISampleApiClient, SampleApiClient>(configuration, SampleApiClient.Prefix);
-        // services.AddApiClient<ICrmClient, CrmClient>(configuration, "CRM");
+        // services.AddApiClient<ICrmClient, CrmClient>(configuration, "CRM", ApiAuthTypes.ApiKey);   // CRM_API_KEY
 
         // Redis (docs/development/redis.md). The oidc auth provider registers it already; add it for your own caching, locks...
         // services.AddAppRedis(configuration);
