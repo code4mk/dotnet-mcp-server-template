@@ -3,22 +3,22 @@
 Every authenticated request carries a token, and every part of the app sees its claims as the same `AppUser`.
 
 ```text
-AUTH_PROVIDER=oidc                                                   AUTH_PROVIDER=jwt
-sign-in at the IdP                                                   the IdP's access token, as is
-  ├─ ID token (validated)      ─┐                                      │
-  └─ userinfo response         ─┴─ kept apart, and combined            │
-        ▼                                                              │
-  your ISignInHandler(s)         once per sign-in: call your backend,  │
-                                 store SessionData, or Deny            │
-        ▼                                                              │
-  sub, name, email, picture, preferred_username + OIDC_TOKEN_CLAIMS    │
-        ▼                                                              │
-  your ITokenClaimsEnricher(s)   every token: at sign-in and refresh   │
-        = the server's access token ──────────────────┬───────────────┘
-                                                      ▼
-                           your IClaimsTransformation(s)   (every request, any provider)
-                                                      ▼
-                                          HttpContext.User → AppUser
+sign-in at the IdP
+  ├─ ID token (validated)      ─┐
+  └─ userinfo response         ─┴─ kept apart, and combined
+        ▼
+  your ISignInHandler(s)         once per sign-in: call your backend,
+                                 store SessionData, or Deny
+        ▼
+  sub, name, email, picture, preferred_username + OIDC_TOKEN_CLAIMS
+        ▼
+  your ITokenClaimsEnricher(s)   every token: at sign-in and refresh
+        ▼
+  the server's access token
+        ▼
+  your IClaimsTransformation(s)   every request
+        ▼
+  HttpContext.User → AppUser
 ```
 
 See every claim a user has with the `whoami` tool (MCP Inspector → Tools → `whoami`).
@@ -63,7 +63,7 @@ public Task<InvoiceDto> GetInvoice(string number, AppUser user, CancellationToke
 | `Scopes`, `HasScope("projects:write")` | Scopes granted to the client (`scope` or `scp`) |
 | `Claims` | Every claim of the token as JSON (arrays for repeated claims) |
 | `ClaimValues("roles")` | All values of one claim, `[]` when missing |
-| `IsAuthenticated` | `false` for anonymous callers (`MCP_AUTH_MODE=mixed` with `[AllowAnonymous]`) |
+| `IsAuthenticated` | `true` on the MCP endpoint: it always needs a signed-in user |
 
 In policies use `RequireClaim`: `policy.RequireAuthenticatedUser().RequireClaim("permissions", "invoices.write")` in
 `Core/Auth/Policies.cs`, then `[Authorize(Policy = "...")]`.
@@ -175,7 +175,7 @@ services.AddScoped<ITokenClaimsEnricher, AppClaimsEnricher>();
 
 ## Per request: `IClaimsTransformation` (any provider)
 
-To change claims on every request, with any auth provider (including `jwt`, where the IdP issues the token), use
+To change claims on every request, without touching the token itself, use
 ASP.NET Core's `IClaimsTransformation`. `AppUser` and policies see the result.
 
 ```csharp

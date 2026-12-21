@@ -1,6 +1,6 @@
-using DotnetMcpTemplate.Core.Auth.Providers;
 using DotnetMcpTemplate.Core.Common.Settings;
 using DotnetMcpTemplate.Core.Redis;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -9,26 +9,29 @@ using Microsoft.IdentityModel.Tokens;
 namespace DotnetMcpTemplate.Core.Auth.Oidc;
 
 /// <summary>
-/// AUTH_PROVIDER=oidc (default): an OAuth proxy that works with every OIDC identity provider, including ones
-/// without dynamic client registration. MCP clients register with and log in through this server; the server logs
-/// the user in at your IdP with your client id, validates the ID token, merges userinfo and issues its own token.
+/// The OAuth proxy, which works with every OIDC identity provider, including ones without dynamic client
+/// registration. MCP clients register with and log in through this server; the server logs the user in at your IdP
+/// with your client id, validates the ID token, merges userinfo and issues its own token.
 /// </summary>
-public sealed class OidcAuthProvider : IAuthProvider
+public static class OidcAuthSetup
 {
     public const string SchemeName = "McpServerToken";
     public const string HttpClientName = "oidc-upstream";
 
-    public string Name => "oidc";
-
-    public void Configure(AuthProviderContext context)
+    /// <summary>Registers the proxy and the scheme that validates the tokens it issues.</summary>
+    public static void AddOidcAuth(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        AuthenticationBuilder authentication,
+        string publicUrl,
+        string resourceUrl)
     {
-        var services = context.Services;
-        services.AddEnvSettings<OidcSettings>(context.Configuration);
-        services.AddEnvSettings<OidcProxySettings>(context.Configuration);
+        services.AddEnvSettings<OidcSettings>(configuration);
+        services.AddEnvSettings<OidcProxySettings>(configuration);
 
         // Sign-ins live in Redis, so they survive restarts and are shared by every instance: the app's shared
-        // connection, REDIS_URL by default or your IRedisConnectionFactory.
-        services.AddAppRedis(context.Configuration);
+        // connection, the REDIS_* settings by default or your IRedisConnectionFactory.
+        services.AddAppRedis(configuration);
         services.AddStackExchangeRedisCache(options => options.InstanceName = "mcp-auth:");
         services.AddOptions<RedisCacheOptions>()
             .Configure<RedisConnection>((options, redis) => options.ConnectionMultiplexerFactory = redis.GetAsync);
@@ -46,7 +49,7 @@ public sealed class OidcAuthProvider : IAuthProvider
         services.AddSingleton<IUpstreamTokenAccessor, OidcUpstreamTokenAccessor>();
 
         // Validates the tokens this server issues (HS256, issuer = APP_URL, audience = MCP URL).
-        context.Authentication.AddJwtBearer(SchemeName, _ => { });
+        authentication.AddJwtBearer(SchemeName, _ => { });
         services.AddOptions<JwtBearerOptions>(SchemeName)
             .Configure<AuthCrypto>((options, crypto) =>
             {
@@ -54,9 +57,9 @@ public sealed class OidcAuthProvider : IAuthProvider
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
-                    ValidIssuer = context.PublicUrl,
+                    ValidIssuer = publicUrl,
                     ValidateAudience = true,
-                    ValidAudience = context.ResourceUrl,
+                    ValidAudience = resourceUrl,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = crypto.AccessTokenKey,
@@ -65,10 +68,5 @@ public sealed class OidcAuthProvider : IAuthProvider
                     ClockSkew = TimeSpan.FromSeconds(30),
                 };
             });
-
-        context.BearerScheme = SchemeName;
-        context.AuthorizationServers.Add(context.PublicUrl);   // clients log in through this server
     }
-
-    public void MapEndpoints(IEndpointRouteBuilder endpoints) => OAuthProxyEndpoints.Map(endpoints);
 }

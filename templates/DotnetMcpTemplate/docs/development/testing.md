@@ -49,7 +49,7 @@ public sealed class InvoiceToolTests(McpServerFactory factory) : IClassFixture<M
 }
 ```
 
-- **Auth:** `AUTH_PROVIDER=test` accepts `Bearer test|{userId}|{scopes}`. Build tokens with
+- **Auth:** `TestAuthServerFactory` accepts `Bearer test|{userId}|{scopes}` instead of a sign-in. Build tokens with
   `TestAuthProvider.Token("alice", scopes: "mcp:tools projects:write")`; `null` connects anonymously.
 - **Fakes:** override `ConfigureTestServices` in a factory subclass to replace more services.
 - **Settings:** pass overrides to the protected `McpServerFactory(overrides)` constructor (see

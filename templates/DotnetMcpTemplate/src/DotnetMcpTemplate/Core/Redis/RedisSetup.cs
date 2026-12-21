@@ -28,7 +28,7 @@ public static class RedisSetup
     }
 
     /// <summary>
-    /// Uses your factory instead of the REDIS_URL default, e.g. for Azure Entra ID, AWS IAM or custom certificates.
+    /// Uses your factory instead of the REDIS_* default, e.g. for Azure Entra ID, AWS IAM or custom certificates.
     /// Works before or after <see cref="AddAppRedis"/>.
     /// </summary>
     public static IServiceCollection AddRedisConnectionFactory<TFactory>(this IServiceCollection services)

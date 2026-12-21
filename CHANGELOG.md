@@ -14,9 +14,9 @@ First release.
 - **Validation** of every tool and prompt call (data annotations, nested objects, `IValidatableObject`), returned as
   errors the model can fix.
 - **Auth:** OIDC proxy for any OIDC identity provider (dynamic client registration, PKCE, ID token + userinfo merge,
-  encrypted IdP tokens), consent page in the style of the FastMCP OAuth proxy, `jwt` resource-server provider,
-  extensible `IAuthProvider`, dev mode. Any MCP client can register: no redirect URI allow-list, only redirect URIs
-  unsafe for OAuth are refused (non-loopback `http`, `javascript:`, `data:`, `file:`). Scopes are defined in code
+  encrypted IdP tokens), consent page in the style of the FastMCP OAuth proxy, and `AUTH_ENABLE=false` for local
+  development (a fixed developer user, dev only). Any MCP client can register: no redirect URI allow-list, only
+  redirect URIs unsafe for OAuth are refused (non-loopback `http`, `javascript:`, `data:`, `file:`). Scopes are defined in code
   (`Core/Auth/AppScopes.cs`); clients get only the scopes they request. No IdP-specific role or group mapping: copy
   any IdP claim with `OIDC_TOKEN_CLAIMS` and use it in a policy.
 - **Users and claims:** `AppUser` in tools, services, middleware, endpoints and filters. `ISignInHandler` runs once
@@ -32,9 +32,9 @@ First release.
   results shown in the view, dev sandbox with sample data (left out of production bundles), per-entry or full
   builds. Sample `projects-dashboard` with drill-down through `list_projects`.
 - **Redis** (holds the sign-ins of `AUTH_PROVIDER=oidc`): one shared StackExchange.Redis 3 connection for the auth
-  store and your own code; `REDIS_URL` as a `redis://` / `rediss://` URL or a connection string (cluster, Sentinel,
-  TLS); `IRedisConnectionFactory` to connect any vendor with code (Azure Entra ID, AWS, GCP, client certificates);
-  `redis` check in `GET /health`.
+  store and your own code; configured by parts (`REDIS_HOST` with one or several hosts, `REDIS_PORT`, `REDIS_USER`,
+  `REDIS_PASSWORD`, `REDIS_DATABASE`, `REDIS_SSL`, `REDIS_CLUSTER`); `IRedisConnectionFactory` to connect any vendor
+  with code (Azure Entra ID, AWS, GCP, client certificates); `redis` check in `GET /health`.
 - **Typed API clients** (`ApiClient` base) with env-configured auth (`bearer`, `api_key`, `basic`,
   `client_credentials`, user token), retries, circuit breaker, timeouts, correlation ids.
 - **Settings:** `.env` (DotNetEnv) plus typed settings validated at startup; `APP_PORT`, `APP_URL`; dual-stack

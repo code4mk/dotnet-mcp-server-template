@@ -14,7 +14,7 @@ services:
     env_file: ../.env
     environment:
       APP_PORT: ${APP_PORT:-5080}
-      REDIS_URL: redis://redis:6379   # the service below; wins over .env
+      REDIS_HOST: redis   # the service below; wins over .env
     ports:
       - "${APP_PORT:-5080}:${APP_PORT:-5080}"
     depends_on:

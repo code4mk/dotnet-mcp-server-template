@@ -4,7 +4,7 @@ namespace DotnetMcpTemplate.Core.Auth.Oidc;
 
 /// <summary>
 /// The OAuth proxy: this server acts as the OAuth authorization server for MCP clients. Sign-ins are kept in Redis
-/// (REDIS_URL, see Core/Redis).
+/// (REDIS_HOST and the other REDIS_* settings, see Core/Redis).
 /// </summary>
 public sealed class OidcProxySettings
 {

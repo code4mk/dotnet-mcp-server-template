@@ -1,4 +1,3 @@
-using DotnetMcpTemplate.Core.Auth;
 using DotnetMcpTemplate.Core.Mcp.Filters;
 using DotnetMcpTemplate.Core.Mcp.Apps;
 using DotnetMcpTemplate.Core.Validation;
@@ -55,17 +54,15 @@ public static class McpSetup
         return services;
     }
 
-    /// <summary>Maps the MCP endpoint at MCP_PATH. With MCP_AUTH_MODE=required the whole endpoint needs a token.</summary>
+    /// <summary>
+    /// Maps the MCP endpoint at MCP_PATH. It always needs a signed-in user: with AUTH_ENABLE=false that is the
+    /// fixed developer user.
+    /// </summary>
     public static WebApplication MapAppMcp(this WebApplication app)
     {
         var mcp = app.Services.GetRequiredService<McpSettings>();
-        var auth = app.Services.GetRequiredService<AuthSettings>();
 
-        var endpoint = app.MapMcp(mcp.NormalizedPath);
-        if (auth.Mode == AuthModes.Required)
-        {
-            endpoint.RequireAuthorization();
-        }
+        app.MapMcp(mcp.NormalizedPath).RequireAuthorization();
 
         // Fail fast on duplicate or unnamed tools/prompts (the validation filter needs explicit names).
         app.Services.GetRequiredService<McpHandlerRegistry>();

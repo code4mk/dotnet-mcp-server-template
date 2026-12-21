@@ -19,7 +19,7 @@ Where code lives: see the tree in the [README](../../README.md) and [ADR-0003](.
 
 ## First run without an identity provider
 
-Set `MCP_AUTH_MODE=none` in `.env` (only allowed with `APP_ENV=dev`): every request is signed in as a developer user
+Set `AUTH_ENABLE=false` in `.env` (only allowed with `APP_ENV=dev`): every request is signed in as a developer user
 with the `admin` role and every scope in `Core/Auth/AppScopes.cs`. Then try it with the MCP Inspector:
 
 ```bash
@@ -32,7 +32,7 @@ npx @modelcontextprotocol/inspector
 1. In your IdP, register one web application with redirect URI `http://localhost:5080/oauth/callback`
    (`${APP_URL}/oauth/callback`; change the port if you changed `APP_PORT`).
 2. Set `OIDC_DISCOVERY_URL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (empty for a public client) in `.env`.
-3. `MCP_AUTH_MODE=required`, restart, connect with a client (see connecting-clients.md): it opens the login page.
+3. `AUTH_ENABLE=true`, restart, connect with a client (see connecting-clients.md): it opens the login page.
 
 ## Watch mode (local development)
 
@@ -47,7 +47,7 @@ cd ui && pnpm run watch                          # optional, second terminal: re
 | `ui/src/**` (with `pnpm run watch`) | Bundle rebuilt into `ui_dist/`; the next `resources/read` returns it, no restart |
 | `.env` | Read once at startup: press **Ctrl+R** in the `dotnet watch` terminal to restart |
 
-MCP clients reconnect on their own after a restart and stay signed in: sign-ins are kept in Redis (`REDIS_URL`).
+MCP clients reconnect on their own after a restart and stay signed in: sign-ins are kept in Redis (`REDIS_HOST`).
 
 ## Docker
 

@@ -97,7 +97,7 @@ public sealed class UpstreamIdpClient(
         return await response.Content.ReadFromJsonAsync<JsonObject>(cancellationToken);
     }
 
-    private HttpClient Http => httpClientFactory.CreateClient(OidcAuthProvider.HttpClientName);
+    private HttpClient Http => httpClientFactory.CreateClient(OidcAuthSetup.HttpClientName);
 
     private async Task<TokenValidationResult> ValidateOnceAsync(string idToken, CancellationToken cancellationToken)
     {

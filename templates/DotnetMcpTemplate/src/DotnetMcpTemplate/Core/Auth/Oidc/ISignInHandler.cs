@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace DotnetMcpTemplate.Core.Auth.Oidc;
 
 /// <summary>
-/// Runs once per sign-in (AUTH_PROVIDER=oidc), after the user signed in at the identity provider and before the MCP
+/// Runs once per sign-in, after the user signed in at the identity provider and before the MCP
 /// client gets a token: sync the user to your backend, fetch permissions, check a subscription, or refuse the sign-in.
 /// Register as many as you like, in order: <c>services.AddScoped&lt;ISignInHandler, MySignInHandler&gt;()</c>. Each runs
 /// in a DI scope, so it can use typed API clients and scoped services.

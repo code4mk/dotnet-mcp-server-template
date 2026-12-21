@@ -10,7 +10,7 @@ public sealed class OidcDiscovery
 
     public OidcDiscovery(OidcSettings settings, IHttpClientFactory httpClientFactory)
     {
-        var retriever = new HttpDocumentRetriever(httpClientFactory.CreateClient(OidcAuthProvider.HttpClientName))
+        var retriever = new HttpDocumentRetriever(httpClientFactory.CreateClient(OidcAuthSetup.HttpClientName))
         {
             RequireHttps = !IsLoopback(settings.DiscoveryUrl),
         };

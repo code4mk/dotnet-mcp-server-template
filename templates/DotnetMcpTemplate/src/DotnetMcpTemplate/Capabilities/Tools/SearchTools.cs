@@ -7,7 +7,7 @@ using ModelContextProtocol.Server;
 
 namespace DotnetMcpTemplate.Capabilities.Tools;
 
-/// <summary>Public tools: callable without signing in when MCP_AUTH_MODE=mixed.</summary>
+/// <summary>Public tools: open to every signed-in user, no scope needed.</summary>
 [McpServerToolType]
 [AllowAnonymous]
 public sealed class SearchTools(ISearchService search)

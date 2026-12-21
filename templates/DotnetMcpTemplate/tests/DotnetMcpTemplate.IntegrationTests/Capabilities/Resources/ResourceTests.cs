@@ -6,12 +6,12 @@ using ModelContextProtocol.Protocol;
 namespace DotnetMcpTemplate.IntegrationTests.Capabilities.Resources;
 
 [Collection(ServerCollection.Name)]
-public sealed class ResourceTests(McpServerFactory factory) : IClassFixture<McpServerFactory>
+public sealed class ResourceTests(TestAuthServerFactory factory) : IClassFixture<TestAuthServerFactory>
 {
     [Fact]
     public async Task Reads_a_templated_resource()
     {
-        await using var client = await factory.ConnectAsync(TestAuthProvider.Token("alice"));
+        await using var client = await factory.ConnectAsync(TestAuth.Token("alice"));
         var result = await client.ReadResourceAsync("users://1");
 
         var content = Assert.IsType<TextResourceContents>(Assert.Single(result.Contents));
@@ -22,14 +22,14 @@ public sealed class ResourceTests(McpServerFactory factory) : IClassFixture<McpS
     [Fact]
     public async Task Invalid_uri_values_are_rejected()
     {
-        await using var client = await factory.ConnectAsync(TestAuthProvider.Token("alice"));
+        await using var client = await factory.ConnectAsync(TestAuth.Token("alice"));
         await Assert.ThrowsAnyAsync<McpException>(async () => await client.ReadResourceAsync("users://abc"));
     }
 
     [Fact]
     public async Task Serves_the_mcp_app_bundle()
     {
-        await using var client = await factory.ConnectAsync(TestAuthProvider.Token("alice"));
+        await using var client = await factory.ConnectAsync(TestAuth.Token("alice"));
         var result = await client.ReadResourceAsync("ui://projects-dashboard");
 
         var content = Assert.IsType<TextResourceContents>(Assert.Single(result.Contents));

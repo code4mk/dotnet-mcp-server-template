@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using System.Net;
 using DotnetMcpTemplate.Core.Redis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,11 +10,19 @@ namespace DotnetMcpTemplate.UnitTests.Core.Redis;
 public sealed class RedisTests
 {
     [Fact]
-    public void Url_with_acl_user_tls_and_database()
+    public void Host_port_user_password_database_and_tls()
     {
-        var options = RedisConnectionString.Parse("rediss://app-user:p%40ss@cache.example.com:6380/2");
+        var options = RedisConfiguration.Build(new RedisSettings
+        {
+            Host = "cache.example.com",
+            Port = 6380,
+            User = "app-user",
+            Password = "p@ss",
+            Database = 2,
+            Ssl = true,
+        });
 
-        Assert.Equal("cache.example.com:6380", options.EndPoints.Single().ToString()?.Replace("Unspecified/", ""));
+        Assert.Equal("cache.example.com:6380", EndPoint(options.EndPoints.Single()));
         Assert.True(options.Ssl);
         Assert.Equal("cache.example.com", options.SslHost);
         Assert.Equal("app-user", options.User);
@@ -22,37 +32,41 @@ public sealed class RedisTests
     }
 
     [Fact]
-    public void Url_with_password_only_and_default_port()
+    public void Defaults_are_localhost_without_credentials()
     {
-        var options = RedisConnectionString.Parse("redis://:secret@localhost");
+        var options = RedisConfiguration.Build(new RedisSettings { Password = "secret" });
 
-        Assert.Equal("localhost:6379", options.EndPoints.Single().ToString()?.Replace("Unspecified/", ""));
+        Assert.Equal("localhost:6379", EndPoint(options.EndPoints.Single()));
         Assert.False(options.Ssl);
         Assert.Null(options.User);
         Assert.Equal("secret", options.Password);
     }
 
     [Fact]
-    public void Connection_string_for_a_cluster_is_passed_through()
+    public void Several_hosts_become_several_endpoints_with_their_own_ports()
     {
-        var options = RedisConnectionString.Parse("node1:6379,node2:6379,node3:6379,password=pw,ssl=true");
+        var options = RedisConfiguration.Build(new RedisSettings { Host = "node1, node2:6380 ,node3" });
 
-        Assert.Equal(3, options.EndPoints.Count);
-        Assert.Equal("pw", options.Password);
-        Assert.True(options.Ssl);
-        Assert.False(options.AbortOnConnectFail);
+        Assert.Equal(["node1:6379", "node2:6380", "node3:6379"], options.EndPoints.Select(EndPoint));
     }
 
     [Fact]
-    public void Explicit_abort_connect_is_kept()
+    public void A_cluster_selects_no_database()
     {
-        Assert.True(RedisConnectionString.Parse("localhost:6379,abortConnect=true").AbortOnConnectFail);
+        var options = RedisConfiguration.Build(new RedisSettings { Host = "node1,node2", Cluster = true });
+
+        Assert.Null(options.DefaultDatabase);
+        Assert.Equal(2, options.EndPoints.Count);
     }
 
     [Fact]
-    public void Sentinel_service_name_is_passed_through()
+    public void A_cluster_with_a_database_is_refused()
     {
-        Assert.Equal("mymaster", RedisConnectionString.Parse("sentinel1:26379,serviceName=mymaster").ServiceName);
+        var settings = new RedisSettings { Cluster = true, Database = 1 };
+
+        var error = Assert.Single(settings.Validate(new ValidationContext(settings)));
+
+        Assert.Contains("REDIS_DATABASE", error.ErrorMessage);
     }
 
     [Theory]
@@ -92,14 +106,12 @@ public sealed class RedisTests
     }
 
     [Fact]
-    public async Task The_default_factory_explains_a_missing_url()
+    public void A_missing_host_is_refused()
     {
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new DefaultRedisConnectionFactory(new RedisSettings()).ConnectAsync(CancellationToken.None));
-
-        Assert.Contains("REDIS_URL", error.Message);
-        Assert.Contains("IRedisConnectionFactory", error.Message);
+        Assert.Throws<ArgumentException>(() => RedisConfiguration.Build(new RedisSettings { Host = "  " }));
     }
+
+    private static string EndPoint(EndPoint endPoint) => endPoint.ToString()!.Replace("Unspecified/", string.Empty);
 
     private sealed class FakeFactory : IRedisConnectionFactory
     {

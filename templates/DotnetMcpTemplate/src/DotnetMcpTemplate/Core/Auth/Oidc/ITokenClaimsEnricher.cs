@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace DotnetMcpTemplate.Core.Auth.Oidc;
 
 /// <summary>
-/// Shapes the claims of the server's access token (AUTH_PROVIDER=oidc). Runs every time a token is built: at sign-in
+/// Shapes the claims of the server's access token. Runs every time a token is built: at sign-in
 /// and on every refresh, so values you look up (roles from your database, a tenant, a plan) stay current within one
 /// access-token lifetime. Register as many as you like, in order:
 /// <c>services.AddScoped&lt;ITokenClaimsEnricher, MyEnricher&gt;()</c>. Each runs in a DI scope, so it can use

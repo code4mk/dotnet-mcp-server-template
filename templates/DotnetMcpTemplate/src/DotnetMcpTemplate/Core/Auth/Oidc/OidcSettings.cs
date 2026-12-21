@@ -3,7 +3,7 @@ using DotnetMcpTemplate.Core.Common.Settings;
 
 namespace DotnetMcpTemplate.Core.Auth.Oidc;
 
-/// <summary>Your identity provider (any OIDC IdP). Registered only when AUTH_PROVIDER=oidc.</summary>
+/// <summary>Your identity provider (any OIDC IdP). Registered only when AUTH_ENABLE=true.</summary>
 public sealed class OidcSettings : IValidatableObject
 {
     /// <summary>The IdP's discovery document, e.g. https://login.example.com/.well-known/openid-configuration.</summary>

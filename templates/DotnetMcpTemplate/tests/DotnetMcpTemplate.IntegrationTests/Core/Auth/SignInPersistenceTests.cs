@@ -10,13 +10,13 @@ public sealed class SignInPersistenceTests
     public async Task Refresh_works_after_a_restart()
     {
         OidcSignIn.Result signIn;
-        await using (var before = new OidcProxyServerFactory())
+        await using (var before = new McpServerFactory())
         {
             signIn = await OidcSignIn.SignInAsync(before);
         }
 
         // New process, same store: the client registration, the session and the refresh token are still there.
-        await using var after = new OidcProxyServerFactory();
+        await using var after = new McpServerFactory();
         var browser = OidcSignIn.Browser(after);
         var refreshed = await OidcSignIn.TokenAsync(browser, OidcSignIn.Refresh(signIn.RefreshToken, signIn.ClientId));
 

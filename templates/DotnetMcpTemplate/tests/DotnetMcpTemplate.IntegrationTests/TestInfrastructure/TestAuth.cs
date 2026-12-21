@@ -1,31 +1,33 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using DotnetMcpTemplate.Core.Auth;
-using DotnetMcpTemplate.Core.Auth.Providers;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace DotnetMcpTemplate.IntegrationTests.TestInfrastructure;
 
 /// <summary>
-/// AUTH_PROVIDER=test. A working example of a custom provider: found automatically because this assembly
-/// references the app. Token format: <c>Bearer test|{userId}|{space-separated scopes}</c>.
+/// A bearer scheme that stands in for the OAuth proxy, so tests about tools, resources and prompts need no sign-in.
+/// Token format: <c>Bearer test|{userId}|{space-separated scopes}</c>.
 /// </summary>
-public sealed class TestAuthProvider : IAuthProvider
+public static class TestAuth
 {
     public const string SchemeName = "Test";
 
-    public string Name => "test";
-
-    public void Configure(AuthProviderContext context)
-    {
-        context.Authentication.AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(SchemeName, _ => { });
-        context.BearerScheme = SchemeName;
-        context.AuthorizationServers.Add(context.PublicUrl);
-    }
-
     public static string Token(string userId, string scopes = "mcp:tools") => $"test|{userId}|{scopes}";
+
+    /// <summary>Authenticates with <see cref="TestAuthHandler"/> instead of the tokens the OAuth proxy issues.</summary>
+    public static void UseTestScheme(this IServiceCollection services)
+    {
+        services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(SchemeName, _ => { });
+        services.Configure<AuthenticationOptions>(options =>
+        {
+            options.DefaultScheme = SchemeName;
+            options.DefaultAuthenticateScheme = SchemeName;
+        });
+    }
 }
 
 public sealed class TestAuthHandler(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
@@ -47,7 +49,7 @@ public sealed class TestAuthHandler(IOptionsMonitor<AuthenticationSchemeOptions>
             new(AppClaims.Scope, parts.Length > 2 ? parts[2] : string.Empty),
         };
 
-        var identity = new ClaimsIdentity(claims, TestAuthProvider.SchemeName, AppClaims.Name, ClaimTypes.Role);
-        return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), TestAuthProvider.SchemeName)));
+        var identity = new ClaimsIdentity(claims, TestAuth.SchemeName, AppClaims.Name, ClaimTypes.Role);
+        return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), TestAuth.SchemeName)));
     }
 }

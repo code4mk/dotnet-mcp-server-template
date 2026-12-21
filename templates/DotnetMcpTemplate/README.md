@@ -26,7 +26,7 @@ Optional: Docker; Node 22+ with pnpm (`corepack enable`) for the MCP App UI.
 cp .env.example .env
 ```
 
-Set `MCP_AUTH_MODE=none` in `.env` for a first run without an identity provider (only allowed with `APP_ENV=dev`),
+Set `AUTH_ENABLE=false` in `.env` for a first run without an identity provider (only allowed with `APP_ENV=dev`),
 then start the server:
 
 ```bash
@@ -64,24 +64,23 @@ is reported by variable name.
 | `APP_PORT` | `5080` | Listening port (IPv4 and IPv6: `localhost`, `127.0.0.1`, `[::1]`) |
 | `APP_URL` | `http://localhost:{APP_PORT}` | Public URL; set it behind a reverse proxy |
 | `MCP_SERVER_NAME`, `MCP_PATH`, `MCP_INSTRUCTIONS` | | Server identity and endpoint |
-| `MCP_AUTH_MODE` | `required` | `required`, `mixed` or `none` (dev only) |
-| `AUTH_PROVIDER` | `oidc` | `oidc`, `jwt` or a custom provider |
+| `AUTH_ENABLE` | `true` | `false` signs in a fixed developer user instead (dev only) |
 | `OIDC_*` | | Identity provider: discovery URL, client id and secret, scopes, claims |
 | `AUTH_*` | | Token signing key and lifetimes, allowed redirect URIs, consent |
-| `REDIS_URL` | | Where sign-ins are stored (required by `AUTH_PROVIDER=oidc`): URL or connection string (cluster, Sentinel, TLS). Or write your own connection factory |
+| `REDIS_*` | `localhost:6379` | Redis holding the sign-ins (required unless `AUTH_ENABLE=false`): host, port, user, password, database, TLS, cluster |
 | `SAMPLE_API_*` | | Example external API client; one `{PREFIX}_*` set per API |
 
 Details: [configuration guide](docs/development/configuration-and-environments.md).
 
 ## Authentication
 
-With `AUTH_PROVIDER=oidc` the server is the OAuth authorization server for MCP clients and signs users in at your
+The server is the OAuth authorization server for MCP clients and signs users in at your
 identity provider (Entra ID, Google, Auth0, Okta, Keycloak, Zitadel, ...):
 
 1. Register one web application at the identity provider with the redirect URI
    `http://localhost:5080/oauth/callback` (in general `${APP_URL}/oauth/callback`).
-2. Set `OIDC_DISCOVERY_URL`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in `.env`, and `MCP_AUTH_MODE=required`.
-3. Point `REDIS_URL` at a Redis: sign-ins are stored there (`docker run -p 6379:6379 redis:7-alpine` for local work).
+2. Set `OIDC_DISCOVERY_URL`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in `.env`, and `AUTH_ENABLE=true`.
+3. Point `REDIS_HOST` at a Redis: sign-ins are stored there (`docker run -p 6379:6379 redis:7-alpine` for local work).
 4. Connect a client: it registers, shows the consent page, and sends you to the identity provider to sign in.
 
 Tools, resources and prompts declare `[Authorize]` or `[AllowAnonymous]`. Inject `AppUser` anywhere (tools, services,
@@ -195,7 +194,7 @@ Patterns (host connection, schemas, errors, theming): [ui/README.md](ui/README.m
 │   ├── Integrations/     One folder per external API (typed client + its models), IntegrationsSetup.cs
 │   ├── Core/             Plumbing you rarely touch
 │   │   ├── ApiClients/     ApiClient base, registration, resilience, auth handlers
-│   │   ├── Auth/           Providers (OIDC proxy, JWT, dev), scopes, policies, AppUser
+│   │   ├── Auth/           OIDC proxy, dev sign-in, scopes, policies, AppUser
 │   │   ├── Mcp/            Server setup, handler registry, Filters/ (logging, errors), Apps/ (bundles)
 │   │   ├── Redis/          Shared Redis connection, IRedisConnectionFactory (your vendor), health check
 │   │   ├── Validation/     Argument validation for every call
@@ -276,11 +275,11 @@ reverse proxy and set `APP_URL` to the public HTTPS URL.
 | Symptom | Fix |
 | --- | --- |
 | Settings error at startup | The message names each variable; compare `.env` with `.env.example` |
-| `MCP_AUTH_MODE=none` is refused | Only allowed with `APP_ENV=dev` |
+| `AUTH_ENABLE=false` is refused | Only allowed with `APP_ENV=dev` |
 | Login fails with `IDX20803: Unable to obtain configuration` | Open `OIDC_DISCOVERY_URL` in a browser: it must return JSON (note the dot in `/.well-known/`) |
 | Identity provider says the redirect URI is invalid | Register `${APP_URL}/oauth/callback` exactly, not `APP_URL` alone |
 | A client can't register (`invalid_redirect_uri`) | Its redirect URI is unsafe: it must be `https`, `http` on localhost, or an app scheme |
-| Users must sign in again after a restart | The server lost its Redis: check `REDIS_URL` and `/health`, keep the same `AUTH_TOKEN_SIGNING_KEY`, and in Docker keep the `redis-data` volume |
+| Users must sign in again after a restart | The server lost its Redis: check the `REDIS_*` settings and `/health`, keep the same `AUTH_TOKEN_SIGNING_KEY`, and in Docker keep the `redis-data` volume |
 | `.env` changes have no effect under `dotnet watch` | Settings are read at startup: press Ctrl+R in the watch terminal |
 | `UI bundle not found at …/ui_dist/<entry>.html` | `cd ui && pnpm install && pnpm run build` |
 | CI fails on "Committed bundles match the source" | `cd ui && pnpm run build`, then commit `src/DotnetMcpTemplate/ui_dist/` |

@@ -6,8 +6,8 @@ using Microsoft.Extensions.Options;
 namespace DotnetMcpTemplate.Core.Auth.Dev;
 
 /// <summary>
-/// MCP_AUTH_MODE=none (dev only): every request is signed in as a fixed developer user with every scope and the
-/// admin role, so all tools can be tried without an identity provider.
+/// AUTH_ENABLE=false (dev only): every request is signed in as a fixed developer user with every scope, so all
+/// tools can be tried without an identity provider.
 /// </summary>
 internal sealed class DevAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,

@@ -12,7 +12,7 @@ namespace DotnetMcpTemplate.IntegrationTests.Core.Auth;
 
 /// <summary>The whole login as an MCP client does it: register → authorize → consent → IdP → callback → token → MCP call.</summary>
 [Collection(ServerCollection.Name)]
-public sealed partial class OidcProxyFlowTests(OidcProxyServerFactory factory) : IClassFixture<OidcProxyServerFactory>
+public sealed partial class OidcProxyFlowTests(McpServerFactory factory) : IClassFixture<McpServerFactory>
 {
     private const string RedirectUri = "http://localhost:9999/callback";
 
@@ -93,10 +93,10 @@ public sealed partial class OidcProxyFlowTests(OidcProxyServerFactory factory) :
         Assert.Equal("S256", idpAuthorize["code_challenge_method"].ToString());
 
         // 4. The IdP redirects back with a code
-        OidcProxyServerFactory.Idp.Nonce = idpAuthorize["nonce"];
+        McpServerFactory.Idp.Nonce = idpAuthorize["nonce"];
         var callback = await browser.GetAsync($"/oauth/callback?code=upstream-code&state={Uri.EscapeDataString(idpAuthorize["state"]!)}");
         Assert.Equal(HttpStatusCode.Redirect, callback.StatusCode);
-        Assert.StartsWith("Basic ", OidcProxyServerFactory.Idp.LastTokenRequestAuthorization);   // client_secret_basic
+        Assert.StartsWith("Basic ", McpServerFactory.Idp.LastTokenRequestAuthorization);   // client_secret_basic
 
         var clientRedirect = callback.Headers.Location!;
         Assert.StartsWith(RedirectUri, clientRedirect.ToString());

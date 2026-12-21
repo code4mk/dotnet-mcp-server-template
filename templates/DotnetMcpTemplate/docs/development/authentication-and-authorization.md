@@ -1,13 +1,11 @@
 # Authentication and authorization
 
-## Modes (`MCP_AUTH_MODE`)
+## On or off (`AUTH_ENABLE`)
 
-- `required` (default): the whole MCP endpoint needs a token. Clients start the login when they connect.
-- `mixed`: anonymous clients can connect; `[Authorize]` is checked per tool/resource/prompt, and items the user
-  can't use are hidden from lists.
-- `none`: a developer user is signed in automatically. Refused unless `APP_ENV=dev`.
+- `true` (default): the whole MCP endpoint needs a token, and clients start the login when they connect.
+- `false`: no login, a developer user with every scope is signed in automatically. Refused unless `APP_ENV=dev`.
 
-## Default provider: OIDC proxy (`AUTH_PROVIDER=oidc`)
+## The OIDC proxy
 
 Works with any OIDC IdP (Google, Entra ID, Auth0, Okta, Keycloak, Zitadel, Authentik, ...). Configure:
 
@@ -54,7 +52,7 @@ Users sign in once. After that the client keeps them signed in on its own:
 3. **Retries are safe:** for `AUTH_REFRESH_REUSE_SECONDS` (30) after a refresh, the old refresh token returns the same
    new tokens again. Two requests refreshing at once, or a retry after a lost response, don't sign the user out.
    After that window, reuse is rejected.
-4. **Restarts are safe:** sign-ins live in Redis (`REDIS_URL`, or your own connection factory, see [Redis](redis.md)),
+4. **Restarts are safe:** sign-ins live in Redis (the `REDIS_*` settings, or your own connection factory, see [Redis](redis.md)),
    so a restart or deploy loses none of them, and every instance reads the same ones.
 
 Users are signed out when `AUTH_TOKEN_SIGNING_KEY` changes (it signs tokens and encrypts stored IdP tokens), when
@@ -64,14 +62,9 @@ Redis loses its data, or after the inactivity period. Several instances share on
 The store holds client registrations, sessions (user claims, encrypted IdP tokens) and hashed refresh tokens under the
 `mcp-auth:` prefix: run a Redis with persistence and back it up like any other user data.
 
-## Provider `jwt`
-
-For IdPs that support MCP clients directly and issue JWT access tokens for your MCP URL: the server only validates
-tokens (`OIDC_DISCOVERY_URL`, `OIDC_AUDIENCE`). The IdP's claims arrive as they are, in `AppUser.Claims`.
-
 ## Authorization
 
-- `[Authorize]`: any signed-in user. `[AllowAnonymous]`: public (useful with `mixed`).
+- `[Authorize]`: any signed-in user. `[AllowAnonymous]`: no scope needed; items a user can't call are hidden from lists.
 - Policies in `Core/Auth/Policies.cs`: `Policies.ProjectsWrite` (scope). Add your own there.
 - Scopes are read from `scope` and `scp` in any format, so policies work with every IdP.
 
@@ -85,7 +78,7 @@ permissions, so tools behind a scope policy refuse it. To add a scope:
 2. Add a policy for it in `Policies.cs`.
 3. Use it: `[Authorize(Policy = Policies.YourScope)]`.
 
-With `MCP_AUTH_MODE=none` the developer user has every scope.
+With `AUTH_ENABLE=false` the developer user has every scope.
 
 ## Roles, groups and other IdP claims
 
@@ -101,8 +94,6 @@ IdP. When you do need an IdP claim, you decide which one:
 
 if (user.ClaimValues("roles").Contains("admin")) { ... }
 ```
-
-With the `jwt` provider the IdP's claims are already in the token; skip step 1.
 
 To call your backend once per sign-in (sync the user, fetch permissions, refuse access) use an `ISignInHandler`; to
 map or compute claims on every token (Keycloak's nested `realm_access.roles`, a tenant) use an `ITokenClaimsEnricher`. Reading claims in tools, services, middleware and filters: [users and claims](users-and-claims.md).
