@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using ModelContextProtocol.Server;
 using McpAppsSdk = ModelContextProtocol.Extensions.Apps.McpApps;
 
-namespace DotnetMcpTemplate.Capabilities.Resources;
+namespace DotnetMcpTemplate.Features.Resources;
 
 /// <summary>
 /// MCP App bundles from ui_dist/, one resource per entry. Link a tool to one with

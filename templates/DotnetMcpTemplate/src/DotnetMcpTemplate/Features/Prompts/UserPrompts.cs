@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.AI;
 using ModelContextProtocol.Server;
 
-namespace DotnetMcpTemplate.Capabilities.Prompts;
+namespace DotnetMcpTemplate.Features.Prompts;
 
 /// <summary>Prompts can load data through services and embed it, so the conversation starts with context.</summary>
 [McpServerPromptType]

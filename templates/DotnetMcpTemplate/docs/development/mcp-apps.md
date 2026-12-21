@@ -4,7 +4,7 @@ MCP Apps let a tool show an interactive UI in the conversation. Three parts:
 
 1. **Bundle**: `ui/` builds one self-contained HTML per entry into `src/DotnetMcpTemplate/ui_dist/<entry>.html`
    (`pnpm run build` for all, `pnpm run build <entry>` for one).
-2. **Resource**: `Capabilities/Resources/UiResources.cs` serves it as `ui://<entry>` with MIME type `text/html;profile=mcp-app`
+2. **Resource**: `Features/Resources/UiResources.cs` serves it as `ui://<entry>` with MIME type `text/html;profile=mcp-app`
    (`Core/Mcp/Apps/UiBundles.cs` reads it from `ui_dist/` in the content root, cached outside dev;
    `MCP_UI_DIST_DIR` overrides the folder).
 3. **Tool link**: `[McpAppUi(ResourceUri = "ui://<entry>")]` on the tool. The SDK's `WithMcpApps()` adds the

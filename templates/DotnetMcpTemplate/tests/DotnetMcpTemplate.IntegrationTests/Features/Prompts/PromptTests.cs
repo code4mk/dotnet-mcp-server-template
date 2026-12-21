@@ -2,7 +2,7 @@ using DotnetMcpTemplate.IntegrationTests.TestInfrastructure;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 
-namespace DotnetMcpTemplate.IntegrationTests.Capabilities.Prompts;
+namespace DotnetMcpTemplate.IntegrationTests.Features.Prompts;
 
 [Collection(ServerCollection.Name)]
 public sealed class PromptTests(TestAuthServerFactory factory) : IClassFixture<TestAuthServerFactory>

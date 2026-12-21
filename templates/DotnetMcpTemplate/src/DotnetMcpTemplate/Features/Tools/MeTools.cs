@@ -3,7 +3,7 @@ using DotnetMcpTemplate.Core.Auth;
 using Microsoft.AspNetCore.Authorization;
 using ModelContextProtocol.Server;
 
-namespace DotnetMcpTemplate.Capabilities.Tools;
+namespace DotnetMcpTemplate.Features.Tools;
 
 [McpServerToolType]
 [Authorize]

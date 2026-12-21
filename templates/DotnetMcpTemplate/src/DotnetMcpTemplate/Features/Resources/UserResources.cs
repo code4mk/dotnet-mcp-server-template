@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
-namespace DotnetMcpTemplate.Capabilities.Resources;
+namespace DotnetMcpTemplate.Features.Resources;
 
 [McpServerResourceType]
 [Authorize]

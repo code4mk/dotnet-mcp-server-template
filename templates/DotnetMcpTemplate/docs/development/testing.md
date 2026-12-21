@@ -7,7 +7,7 @@ dotnet test --filter "FullyQualifiedName~ToolTests"
 cd ui && pnpm run typecheck                   # MCP App views
 ```
 
-Tests mirror the source tree (`tests/*/Capabilities/...`, `tests/*/Core/...`). CI runs all of them plus the UI build.
+Tests mirror the source tree (`tests/*/Features/...`, `tests/*/Core/...`). CI runs all of them plus the UI build.
 
 | Project | Tests | Speed |
 | --- | --- | --- |

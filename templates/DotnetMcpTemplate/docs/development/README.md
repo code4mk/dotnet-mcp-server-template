@@ -14,7 +14,7 @@ Read top to bottom when you're new; jump to a section when you have a task.
 
 | Guide | Covers |
 | --- | --- |
-| [Tools, resources and prompts](tools-resources-prompts.md) | Where each lives (`Capabilities/`), attributes, naming, errors, annotations |
+| [Tools, resources and prompts](tools-resources-prompts.md) | Where each lives (`Features/`), attributes, naming, errors, annotations |
 | [Validation](validation.md) | Argument attributes, `ValidationFilter`, `IValidatableObject`, service rules |
 | [MCP Apps](mcp-apps.md) | Interactive views for tools: bundle, `ui://` resource, tool link |
 | [MCP Apps UI workspace](../../ui/README.md) | `ui/` layout, host connection, schemas, sandbox, building entries, adding a view |

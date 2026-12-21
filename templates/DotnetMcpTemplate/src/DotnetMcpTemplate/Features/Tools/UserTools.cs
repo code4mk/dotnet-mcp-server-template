@@ -6,7 +6,7 @@ using DotnetMcpTemplate.Services;
 using Microsoft.AspNetCore.Authorization;
 using ModelContextProtocol.Server;
 
-namespace DotnetMcpTemplate.Capabilities.Tools;
+namespace DotnetMcpTemplate.Features.Tools;
 
 /// <summary>Tools are thin: declare the MCP shape, take validated input, call one service method.</summary>
 [McpServerToolType]

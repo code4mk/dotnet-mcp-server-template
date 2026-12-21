@@ -3,7 +3,7 @@ using DotnetMcpTemplate.Core.Mcp;
 using Microsoft.AspNetCore.Authorization;
 using ModelContextProtocol.Server;
 
-namespace DotnetMcpTemplate.Capabilities.Resources;
+namespace DotnetMcpTemplate.Features.Resources;
 
 /// <summary>A direct (non-template) public resource.</summary>
 [McpServerResourceType]

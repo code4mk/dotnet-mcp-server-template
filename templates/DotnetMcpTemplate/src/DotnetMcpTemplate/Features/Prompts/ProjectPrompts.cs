@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.AI;
 using ModelContextProtocol.Server;
 
-namespace DotnetMcpTemplate.Capabilities.Prompts;
+namespace DotnetMcpTemplate.Features.Prompts;
 
 [McpServerPromptType]
 [Authorize]

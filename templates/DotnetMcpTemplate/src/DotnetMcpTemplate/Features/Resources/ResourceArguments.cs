@@ -1,7 +1,7 @@
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 
-namespace DotnetMcpTemplate.Capabilities.Resources;
+namespace DotnetMcpTemplate.Features.Resources;
 
 /// <summary>Validation for values taken from resource URIs (e.g. {id} in users://{id}).</summary>
 internal static class ResourceArguments

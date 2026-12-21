@@ -1,7 +1,7 @@
 using System.Text.Json;
 using ModelContextProtocol.Protocol;
 
-namespace DotnetMcpTemplate.Capabilities.Resources;
+namespace DotnetMcpTemplate.Features.Resources;
 
 internal static class JsonResource
 {

@@ -175,7 +175,7 @@ and CI fails when the committed bundles don't match the source. The Docker image
 1. Create `ui/src/entries/<entry>.html` and `<entry>.tsx` (copy the `projects-dashboard` pair). Names are kebab-case.
 2. Create `ui/src/apps/<entry>/`: `schema.ts` (zod schemas mirroring the C# response records), `sandbox.ts`,
    `lib/use<Entry>.ts`, `components/`, `App.tsx`.
-3. Add a resource in `Capabilities/Resources/UiResources.cs` that returns `bundles.Read("<entry>")` as
+3. Add a resource in `Features/Resources/UiResources.cs` that returns `bundles.Read("<entry>")` as
    `ui://<entry>`, and put `[McpAppUi(ResourceUri = "ui://<entry>")]` and `UseStructuredContent = true` on the tool.
 4. `pnpm run build <entry>` and commit the bundle.
 
@@ -188,7 +188,7 @@ Patterns (host connection, schemas, errors, theming): [ui/README.md](ui/README.m
 .
 ├── src/DotnetMcpTemplate/
 │   ├── Program.cs
-│   ├── Capabilities/     What the server exposes (thin): Tools/, Resources/, Prompts/
+│   ├── Features/         What the server exposes (thin): Tools/, Resources/, Prompts/
 │   ├── Services/         Business logic
 │   ├── Models/           Request / response DTOs
 │   ├── Integrations/     One folder per external API (typed client + its models), IntegrationsSetup.cs
@@ -209,7 +209,7 @@ Patterns (host connection, schemas, errors, theming): [ui/README.md](ui/README.m
 └── Directory.*.props     Shared build settings, central package versions
 ```
 
-Calls flow one way: **Capabilities → Services → Integrations → external APIs**. Architecture tests enforce it.
+Calls flow one way: **Features → Services → Integrations → external APIs**. Architecture tests enforce it.
 
 ## Development
 

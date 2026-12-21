@@ -5,7 +5,7 @@ using DotnetMcpTemplate.Services;
 using Microsoft.AspNetCore.Authorization;
 using ModelContextProtocol.Server;
 
-namespace DotnetMcpTemplate.Capabilities.Tools;
+namespace DotnetMcpTemplate.Features.Tools;
 
 /// <summary>Public tools: open to every signed-in user, no scope needed.</summary>
 [McpServerToolType]

@@ -2,7 +2,7 @@ using DotnetMcpTemplate.IntegrationTests.TestInfrastructure;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 
-namespace DotnetMcpTemplate.IntegrationTests.Capabilities.Tools;
+namespace DotnetMcpTemplate.IntegrationTests.Features.Tools;
 
 [Collection(ServerCollection.Name)]
 public sealed class ToolTests(TestAuthServerFactory factory) : IClassFixture<TestAuthServerFactory>

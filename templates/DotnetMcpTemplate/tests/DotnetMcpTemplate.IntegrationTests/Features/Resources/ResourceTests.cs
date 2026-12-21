@@ -3,7 +3,7 @@ using ModelContextProtocol;
 using McpAppsSdk = ModelContextProtocol.Extensions.Apps.McpApps;
 using ModelContextProtocol.Protocol;
 
-namespace DotnetMcpTemplate.IntegrationTests.Capabilities.Resources;
+namespace DotnetMcpTemplate.IntegrationTests.Features.Resources;
 
 [Collection(ServerCollection.Name)]
 public sealed class ResourceTests(TestAuthServerFactory factory) : IClassFixture<TestAuthServerFactory>
