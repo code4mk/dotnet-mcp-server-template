@@ -6,7 +6,8 @@
 ## Decision
 
 The MCP server is the OAuth 2.1 authorization server for MCP clients and logs users in at **any OIDC identity
-provider** with our own client id. It validates the ID token, merges userinfo, and issues its own short-lived JWT.
+provider** with our own client id. It validates the ID token, optionally merges userinfo (`OIDC_USERINFO`), and
+issues its own short-lived JWT.
 `AUTH_ENABLE=false` turns authentication off for local development, and is refused outside `APP_ENV=dev`.
 
 ## Why

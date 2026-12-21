@@ -63,7 +63,7 @@ public sealed class TokenClaimsContext(
     /// <summary>The validated ID token's claims from sign-in, exactly as the IdP sent them.</summary>
     public JsonObject? IdToken { get; } = idToken;
 
-    /// <summary>The userinfo response from sign-in, or null when it wasn't called.</summary>
+    /// <summary>The userinfo response from sign-in, or null when OIDC_USERINFO=false.</summary>
     public JsonObject? UserInfo { get; } = userInfo;
 
     /// <summary>ID token and userinfo combined: userinfo wins for the same claim, protocol claims removed.</summary>

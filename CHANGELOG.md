@@ -17,14 +17,14 @@ First release.
   encrypted IdP tokens), consent page in the style of the FastMCP OAuth proxy, and `AUTH_ENABLE=false` for local
   development (a fixed developer user, dev only). Any MCP client can register: no redirect URI allow-list, only
   redirect URIs unsafe for OAuth are refused (non-loopback `http`, `javascript:`, `data:`, `file:`). Scopes are defined in code
-  (`Core/Auth/AppScopes.cs`); clients get only the scopes they request. No IdP-specific role or group mapping: copy
-  any IdP claim with `OIDC_TOKEN_CLAIMS` and use it in a policy.
+  (`Core/Auth/AppScopes.cs`); clients get only the scopes they request. No IdP-specific role or group mapping: put
+  any IdP claim in the token with an `ITokenClaimsEnricher` and use it in a policy.
 - **Users and claims:** `AppUser` in tools, services, middleware, endpoints and filters. `ISignInHandler` runs once
   per sign-in with the ID token and userinfo apart and the IdP access token: call your backend, store `SessionData`,
   or deny. `ITokenClaimsEnricher` shapes the server token at sign-in and on every refresh (protected claims can't be
   changed).
-- **Users sign in once:** rotating refresh tokens renew expired access tokens; every refresh extends the session and
-  the client registration; a 30-second reuse window (`AUTH_REFRESH_REUSE_SECONDS`) makes concurrent refreshes and
+- **Users sign in once:** the server's access token expires with the IdP's; rotating refresh tokens renew it; every
+  refresh extends the session and the client registration; a 30-second reuse window makes concurrent refreshes and
   retries safe; sign-ins are stored in Redis, so restarts and deploys don't sign anyone out and every instance shares
   them.
 - **MCP Apps UI** (`ui/`): ext-apps 2, React 19, Vite 8, Tailwind 4. One folder per view, shared host connection

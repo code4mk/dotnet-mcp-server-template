@@ -270,7 +270,7 @@ public sealed class OAuthProxy(
             IdTokenJson: idClaims.ToJsonString(),
             UserInfoJson: userInfo?.ToJsonString(),
             SessionDataJson: signIn.SessionData.Count > 0 ? signIn.SessionData.ToJsonString() : null);
-        await store.SetAsync(AuthStore.SessionKey(session.Id), session, TimeSpan.FromDays(proxy.RefreshTokenLifetimeDays), cancellationToken);
+        await store.SetAsync(AuthStore.SessionKey(session.Id), session, AuthLifetimes.Session, cancellationToken);
 
         var code = AuthCrypto.RandomToken();
         await store.SetAsync(AuthStore.CodeKey(code),
@@ -364,23 +364,20 @@ public sealed class OAuthProxy(
         var session = await store.GetAsync<UserSession>(AuthStore.SessionKey(entry.SessionId), cancellationToken)
             ?? throw new OAuthException("invalid_grant", "The sign-in session has expired. Sign in again.");
 
-        await store.SetAsync(AuthStore.SessionKey(session.Id), session, TimeSpan.FromDays(proxy.RefreshTokenLifetimeDays), cancellationToken);
+        await store.SetAsync(AuthStore.SessionKey(session.Id), session, AuthLifetimes.Session, cancellationToken);
         await KeepClientAsync(client, cancellationToken);
         var response = await IssueAsync(session, client.ClientId, entry.Scopes, TokenIssue.Refresh, cancellationToken);
 
-        if (proxy.RefreshReuseSeconds > 0)
-        {
-            var rotated = new RotatedRefreshToken(client.ClientId, time.GetUtcNow(), crypto.Encrypt(JsonSerializer.Serialize(response)));
-            await store.SetAsync(AuthStore.RotatedKey(refreshToken), rotated, TimeSpan.FromSeconds(proxy.RefreshReuseSeconds), cancellationToken);
-        }
+        var rotated = new RotatedRefreshToken(client.ClientId, time.GetUtcNow(), crypto.Encrypt(JsonSerializer.Serialize(response)));
+        await store.SetAsync(AuthStore.RotatedKey(refreshToken), rotated, AuthLifetimes.RefreshReuse, cancellationToken);
 
         return response;
     }
 
-    /// <summary>The same answer again when a just-rotated refresh token comes back within AUTH_REFRESH_REUSE_SECONDS.</summary>
+    /// <summary>The same answer again when a just-rotated refresh token comes back within the reuse window.</summary>
     private async Task<object?> ReplayRotationAsync(ClientRegistration client, string refreshToken, CancellationToken cancellationToken)
     {
-        if (proxy.RefreshReuseSeconds <= 0 || string.IsNullOrEmpty(refreshToken))
+        if (string.IsNullOrEmpty(refreshToken))
         {
             return null;
         }
@@ -388,7 +385,7 @@ public sealed class OAuthProxy(
         var rotated = await store.GetAsync<RotatedRefreshToken>(AuthStore.RotatedKey(refreshToken), cancellationToken);
         if (rotated is null
             || rotated.ClientId != client.ClientId
-            || time.GetUtcNow() - rotated.RotatedAt > TimeSpan.FromSeconds(proxy.RefreshReuseSeconds))
+            || time.GetUtcNow() - rotated.RotatedAt > AuthLifetimes.RefreshReuse)
         {
             return null;
         }
@@ -406,13 +403,13 @@ public sealed class OAuthProxy(
         var accessToken = await issuer.CreateAccessTokenAsync(session with { ClientId = clientId }, scopes, reason, cancellationToken);
         var refreshToken = AuthCrypto.RandomToken();
         await store.SetAsync(AuthStore.RefreshKey(refreshToken), new RefreshTokenEntry(session.Id, clientId, scopes),
-            TimeSpan.FromDays(proxy.RefreshTokenLifetimeDays), cancellationToken);
+            AuthLifetimes.Session, cancellationToken);
 
         return new Dictionary<string, object>
         {
-            ["access_token"] = accessToken,
+            ["access_token"] = accessToken.Token,
             ["token_type"] = "Bearer",
-            ["expires_in"] = (int)issuer.Lifetime.TotalSeconds,
+            ["expires_in"] = (int)accessToken.Lifetime.TotalSeconds,
             ["refresh_token"] = refreshToken,
             ["scope"] = string.Join(' ', scopes),
         };
@@ -466,11 +463,8 @@ public sealed class OAuthProxy(
     public string ConsentCookieValue(string clientId) => crypto.Sign("consent:" + clientId);
 
     public bool HasRememberedConsent(HttpRequest request, string clientId) =>
-        proxy.ConsentRememberDays > 0
-        && request.Cookies.TryGetValue(ConsentCookieName(clientId), out var value)
+        request.Cookies.TryGetValue(ConsentCookieName(clientId), out var value)
         && crypto.Verify("consent:" + clientId, value);
-
-    public int ConsentRememberDays => proxy.ConsentRememberDays;
 
     private static string ErrorRedirect(string redirectUri, string error, string description, string? state) =>
         QueryHelpers.AddQueryString(redirectUri, new Dictionary<string, string?>

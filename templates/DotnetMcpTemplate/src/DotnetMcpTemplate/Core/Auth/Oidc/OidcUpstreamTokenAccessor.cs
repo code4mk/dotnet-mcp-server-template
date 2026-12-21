@@ -9,7 +9,6 @@ internal sealed class OidcUpstreamTokenAccessor(
     AuthStore store,
     AuthCrypto crypto,
     UpstreamIdpClient idp,
-    OidcProxySettings proxy,
     TimeProvider time) : IUpstreamTokenAccessor
 {
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> Locks = new(StringComparer.Ordinal);
@@ -47,7 +46,7 @@ internal sealed class OidcUpstreamTokenAccessor(
 
             await store.SetAsync(AuthStore.SessionKey(sessionId),
                 session with { EncryptedUpstreamTokens = crypto.Encrypt(JsonSerializer.Serialize(tokens)) },
-                TimeSpan.FromDays(proxy.RefreshTokenLifetimeDays), cancellationToken);
+                AuthLifetimes.Session, cancellationToken);
 
             return tokens.AccessToken;
         }

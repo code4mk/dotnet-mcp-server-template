@@ -61,10 +61,10 @@ public sealed class UpstreamIdpClient(
         return claims;
     }
 
-    /// <summary>Calls userinfo when configured (OIDC_USERINFO) and advertised by the IdP.</summary>
+    /// <summary>Calls userinfo when OIDC_USERINFO=true.</summary>
     public async Task<JsonObject?> GetUserInfoAsync(string accessToken, CancellationToken cancellationToken)
     {
-        if (settings.UserInfo == "never")
+        if (!settings.UserInfo)
         {
             return null;
         }
@@ -72,9 +72,7 @@ public sealed class UpstreamIdpClient(
         var configuration = await discovery.GetAsync(cancellationToken);
         if (string.IsNullOrEmpty(configuration.UserInfoEndpoint))
         {
-            return settings.UserInfo == "always"
-                ? throw new OAuthException("server_error", "OIDC_USERINFO=always but the IdP has no userinfo endpoint.")
-                : null;
+            throw new OAuthException("server_error", "OIDC_USERINFO=true but the IdP has no userinfo endpoint.");
         }
 
         using var request = new HttpRequestMessage(HttpMethod.Get, configuration.UserInfoEndpoint);
@@ -85,12 +83,7 @@ public sealed class UpstreamIdpClient(
         if (!response.IsSuccessStatusCode)
         {
             logger.LogWarning("Userinfo returned {Status}", (int)response.StatusCode);
-            if (settings.UserInfo == "always")
-            {
-                throw new OAuthException("server_error", "The identity provider's userinfo request failed.");
-            }
-
-            return null;
+            throw new OAuthException("server_error", "The identity provider's userinfo request failed.");
         }
 
         // Signed/encrypted userinfo (application/jwt) isn't supported; most IdPs return JSON.

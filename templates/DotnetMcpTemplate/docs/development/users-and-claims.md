@@ -10,7 +10,7 @@ sign-in at the IdP
   your ISignInHandler(s)         once per sign-in: call your backend,
                                  store SessionData, or Deny
         ▼
-  sub, name, email, picture, preferred_username + OIDC_TOKEN_CLAIMS
+  sub, name, email, picture, preferred_username
         ▼
   your ITokenClaimsEnricher(s)   every token: at sign-in and refresh
         ▼
@@ -25,17 +25,18 @@ See every claim a user has with the `whoami` tool (MCP Inspector → Tools → `
 
 ## ID token, userinfo and the combined view
 
-The OIDC provider sends identity data twice: in the **ID token** (validated: signature, issuer, audience, nonce) and,
-when `OIDC_USERINFO` allows, in the **userinfo response**. Both are kept exactly as received, and also combined:
+The OIDC provider sends identity data in the **ID token** (validated: signature, issuer, audience, nonce) and, with
+`OIDC_USERINFO=true`, again in the **userinfo response**. Both are kept exactly as received, and also combined:
 
 | | What it is | Where |
 | --- | --- | --- |
 | `IdToken` | The validated ID token's claims, including `iss`, `aud`, `exp` | `SignInContext`, `TokenClaimsContext` |
-| `UserInfo` | The userinfo response, or `null` when it wasn't called | `SignInContext`, `TokenClaimsContext` |
-| `IdentityProviderClaims` | Both combined: **userinfo wins** for the same claim, protocol claims (`iss`, `aud`, `exp`, `nonce`, ...) removed. userinfo must be for the same `sub` | `SignInContext`, `TokenClaimsContext`; the source of the standard claims and `OIDC_TOKEN_CLAIMS` |
+| `UserInfo` | The userinfo response, or `null` with `OIDC_USERINFO=false` (the default) | `SignInContext`, `TokenClaimsContext` |
+| `IdentityProviderClaims` | Both combined: **userinfo wins** for the same claim, protocol claims (`iss`, `aud`, `exp`, `nonce`, ...) removed. userinfo must be for the same `sub` | `SignInContext`, `TokenClaimsContext`; the source of the standard claims |
 
 Use `IdToken` or `UserInfo` when the source matters (e.g. trust `email_verified` from the ID token only); use the
-combined view, or `IdpValues("realm_access.roles")`, for everything else.
+combined view, or `IdpValues("realm_access.roles")`, for everything else. Turn `OIDC_USERINFO` on when your IdP keeps
+claims out of the ID token; the sign-in then fails if the endpoint is missing or the call fails.
 
 ## Reading claims
 
@@ -126,11 +127,11 @@ services.AddScoped<ISignInHandler, SyncUserSignInHandler>();
 - **Errors:** an exception fails the sign-in with a generic `server_error` (the details are only logged).
 - Several handlers run in registration order until one denies. Each runs in a DI scope.
 
-## On every token: `ITokenClaimsEnricher` (oidc provider)
+## On every token: `ITokenClaimsEnricher`
 
 Decides, in code, what goes into the server's token. It runs every time a token is built: at sign-in **and on every
-refresh**, so what it computes stays current within one access-token lifetime (`AUTH_TOKEN_LIFETIME_MINUTES`)
-without signing in again.
+refresh**, so what it computes is never older than one access token (which expires with the IdP's) and no one has to
+sign in again.
 
 ```csharp
 // Services/Auth/AppClaimsEnricher.cs
@@ -161,8 +162,8 @@ services.AddScoped<ITokenClaimsEnricher, AppClaimsEnricher>();
 ```
 
 - **What it sees:** `Reason` (`SignIn` or `Refresh`), `Subject`, `ClientId`, `Scopes`, `IdToken`, `UserInfo`,
-  `IdentityProviderClaims`, `SessionData`, `IdpValues(path)`, `SessionValues(path)`, and `Claims`, the claims about to
-  go into the token (standard ones plus `OIDC_TOKEN_CLAIMS`).
+  `IdentityProviderClaims`, `SessionData`, `IdpValues(path)`, `SessionValues(path)`, and `Claims`, the standard
+  claims about to go into the token.
 - **Values:** string, number, bool, or an array / list (one claim per value, so `RequireClaim` works).
 - **Several enrichers** run in registration order. Each runs in a DI scope, so scoped services (a `DbContext`) work.
 - **Protected claims:** `sub`, `scope`, `client_id`, `sid`, `idp` and `jti` are restored after the enrichers run.

@@ -30,15 +30,12 @@ public sealed class AppUser
 
     public IReadOnlyList<string> Scopes { get; init; } = [];
 
-    /// <summary>
-    /// Every claim of the token (arrays for repeated claims), including IdP claims copied with OIDC_TOKEN_CLAIMS
-    /// such as roles or groups.
-    /// </summary>
+    /// <summary>Every claim of the token (arrays for repeated claims), including what enrichers added.</summary>
     public IReadOnlyDictionary<string, JsonElement> Claims { get; init; } = new Dictionary<string, JsonElement>();
 
     public bool HasScope(string scope) => Scopes.Contains(scope, StringComparer.Ordinal);
 
-    /// <summary>All values of a claim, e.g. <c>user.ClaimValues("roles")</c> after OIDC_TOKEN_CLAIMS=roles.</summary>
+    /// <summary>All values of a claim, e.g. <c>user.ClaimValues("roles")</c>.</summary>
     public IReadOnlyList<string> ClaimValues(string name) =>
         !Claims.TryGetValue(name, out var value) ? []
         : value.ValueKind == JsonValueKind.Array ? value.EnumerateArray().Select(v => v.ToString()).ToArray()

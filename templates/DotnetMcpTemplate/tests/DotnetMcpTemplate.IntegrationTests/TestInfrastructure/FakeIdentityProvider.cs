@@ -23,6 +23,9 @@ public sealed class FakeIdentityProvider : HttpMessageHandler
     /// <summary>The nonce the next ID token must carry (the test copies it from the authorize redirect).</summary>
     public string? Nonce { get; set; }
 
+    /// <summary>Seconds the IdP's access token is valid; the server's own token follows it.</summary>
+    public int ExpiresIn { get; set; } = 3600;
+
     public string? LastTokenRequestAuthorization { get; private set; }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -86,7 +89,7 @@ public sealed class FakeIdentityProvider : HttpMessageHandler
             ["access_token"] = "upstream-access-token",
             ["id_token"] = idToken,
             ["refresh_token"] = "upstream-refresh-token",
-            ["expires_in"] = 3600,
+            ["expires_in"] = ExpiresIn,
             ["token_type"] = "Bearer",
         });
     }

@@ -122,12 +122,6 @@ public sealed partial class OidcProxyFlowTests(McpServerFactory factory) : IClas
         var text = string.Concat(whoami.Content.OfType<TextContentBlock>().Select(c => c.Text));
         Assert.Contains(FakeIdentityProvider.Subject, text);
         Assert.Contains("Alice Example", text);   // userinfo wins over the ID token's "Alice"
-        Assert.Contains("Research", text);        // OIDC_TOKEN_CLAIMS=department
-        Assert.Contains("admin", text);           // IdP roles, copied with OIDC_TOKEN_CLAIMS=roles
-
-        // Copied array claims are one claim per value, so policies can use RequireClaim("roles", "admin")
-        var roleClaims = new Microsoft.IdentityModel.JsonWebTokens.JsonWebToken(accessToken).Claims.Where(c => c.Type == "roles");
-        Assert.Equal(["admin"], roleClaims.Select(c => c.Value));
 
         // 7. An expired access token is replaced with the refresh token, no sign-in; the new token works
         factory.Clock.Reset();

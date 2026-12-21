@@ -44,7 +44,7 @@ public sealed class SignInContext(
     /// <summary>The validated ID token's claims, exactly as the IdP sent them (including iss, aud, exp).</summary>
     public JsonObject IdToken { get; } = idToken;
 
-    /// <summary>The userinfo response, or null when it wasn't called (OIDC_USERINFO, or no userinfo endpoint).</summary>
+    /// <summary>The userinfo response, or null when OIDC_USERINFO=false.</summary>
     public JsonObject? UserInfo { get; } = userInfo;
 
     /// <summary>ID token and userinfo combined: userinfo wins for the same claim, protocol claims removed.</summary>

@@ -43,10 +43,8 @@ public class McpServerFactory : WebApplicationFactory<Program>
             ["OIDC_CLIENT_SECRET"] = FakeIdentityProvider.ClientSecret,
             ["OIDC_CLIENT_AUTH_METHOD"] = "client_secret_basic",
             ["OIDC_SCOPES"] = "openid,profile,email",
-            ["OIDC_USERINFO"] = "auto",
-            ["OIDC_TOKEN_CLAIMS"] = "department,roles",
+            ["OIDC_USERINFO"] = "true",
             ["AUTH_TOKEN_SIGNING_KEY"] = "integration-tests-signing-key-0123456789abcdef",
-            ["AUTH_REFRESH_REUSE_SECONDS"] = "30",
             ["SAMPLE_API_BASE_URL"] = "http://sample-api.test/",
         };
         foreach (var (key, value) in overrides)
@@ -120,6 +118,10 @@ public sealed class TestAuthServerFactory : McpServerFactory
 {
     protected override void ConfigureTestServices(IServiceCollection services) => services.UseTestScheme();
 }
+
+/// <summary>The server with OIDC_USERINFO=false (the default): the identity comes from the ID token alone.</summary>
+public sealed class IdTokenOnlyServerFactory()
+    : McpServerFactory(new Dictionary<string, string?> { ["OIDC_USERINFO"] = "false" });
 
 /// <summary>The server with AUTH_ENABLE=false: no sign-in, every request is the fixed developer user.</summary>
 public sealed class AuthDisabledServerFactory()
