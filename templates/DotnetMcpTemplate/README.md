@@ -67,8 +67,8 @@ is reported by variable name.
 | `MCP_AUTH_MODE` | `required` | `required`, `mixed` or `none` (dev only) |
 | `AUTH_PROVIDER` | `oidc` | `oidc`, `jwt` or a custom provider |
 | `OIDC_*` | | Identity provider: discovery URL, client id and secret, scopes, claims |
-| `AUTH_*` | | Token signing key and lifetimes, allowed redirect URIs, sign-in store (`file`, `redis`, `memory`) |
-| `REDIS_URL` | | Redis: URL or connection string (cluster, Sentinel, TLS). Or write your own connection factory |
+| `AUTH_*` | | Token signing key and lifetimes, allowed redirect URIs, consent |
+| `REDIS_URL` | | Where sign-ins are stored (required by `AUTH_PROVIDER=oidc`): URL or connection string (cluster, Sentinel, TLS). Or write your own connection factory |
 | `SAMPLE_API_*` | | Example external API client; one `{PREFIX}_*` set per API |
 
 Details: [configuration guide](docs/development/configuration-and-environments.md).
@@ -81,7 +81,8 @@ identity provider (Entra ID, Google, Auth0, Okta, Keycloak, Zitadel, ...):
 1. Register one web application at the identity provider with the redirect URI
    `http://localhost:5080/oauth/callback` (in general `${APP_URL}/oauth/callback`).
 2. Set `OIDC_DISCOVERY_URL`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in `.env`, and `MCP_AUTH_MODE=required`.
-3. Connect a client: it registers, shows the consent page, and sends you to the identity provider to sign in.
+3. Point `REDIS_URL` at a Redis: sign-ins are stored there (`docker run -p 6379:6379 redis:7-alpine` for local work).
+4. Connect a client: it registers, shows the consent page, and sends you to the identity provider to sign in.
 
 Tools, resources and prompts declare `[Authorize]` or `[AllowAnonymous]`. Inject `AppUser` anywhere (tools, services,
 middleware, endpoints) to read the user's claims. Call your backend once per sign-in with an `ISignInHandler` (sync
@@ -90,9 +91,8 @@ users, fetch permissions, deny access) and shape the token with an `ITokenClaims
 `Core/Auth/AppScopes.cs` and policies in `Core/Auth/Policies.cs`.
 
 **Users sign in once.** Expired access tokens are renewed with rotating refresh tokens, every refresh extends the
-session, and sign-ins are stored in `.data/auth` (`AUTH_STORE=file`), so restarts and deploys don't sign anyone out.
-For multiple instances set `AUTH_STORE=redis` ([Redis guide](docs/development/redis.md)) and the same `AUTH_TOKEN_SIGNING_KEY`
-everywhere. See
+session, and sign-ins are stored in Redis ([Redis guide](docs/development/redis.md)), so restarts and deploys don't
+sign anyone out. Several instances share one Redis and need the same `AUTH_TOKEN_SIGNING_KEY`. See
 [staying signed in](docs/development/authentication-and-authorization.md#staying-signed-in).
 
 Details: [authentication and authorization](docs/development/authentication-and-authorization.md).
@@ -260,7 +260,8 @@ docker build -f docker/Dockerfile -t dotnetmcptemplate-slug .            # image
 ```
 
 The image builds the MCP App bundles when `ui/pnpm-lock.yaml` exists, then runs the server on `APP_PORT` over plain
-HTTP. In production, terminate TLS at a reverse proxy and set `APP_URL` to the public HTTPS URL.
+HTTP. Compose also starts the Redis that holds sign-ins, on a `redis-data` volume. In production, terminate TLS at a
+reverse proxy and set `APP_URL` to the public HTTPS URL.
 
 ## Documentation
 
@@ -279,7 +280,7 @@ HTTP. In production, terminate TLS at a reverse proxy and set `APP_URL` to the p
 | Login fails with `IDX20803: Unable to obtain configuration` | Open `OIDC_DISCOVERY_URL` in a browser: it must return JSON (note the dot in `/.well-known/`) |
 | Identity provider says the redirect URI is invalid | Register `${APP_URL}/oauth/callback` exactly, not `APP_URL` alone |
 | A client can't register (`invalid_redirect_uri`) | Its redirect URI is unsafe: it must be `https`, `http` on localhost, or an app scheme |
-| Users must sign in again after a restart | `AUTH_STORE=memory` loses sign-ins: use `file` (default) or `redis`; in Docker keep the `/data` volume |
+| Users must sign in again after a restart | The server lost its Redis: check `REDIS_URL` and `/health`, keep the same `AUTH_TOKEN_SIGNING_KEY`, and in Docker keep the `redis-data` volume |
 | `.env` changes have no effect under `dotnet watch` | Settings are read at startup: press Ctrl+R in the watch terminal |
 | `UI bundle not found at …/ui_dist/<entry>.html` | `cd ui && pnpm install && pnpm run build` |
 | CI fails on "Committed bundles match the source" | `cd ui && pnpm run build`, then commit `src/DotnetMcpTemplate/ui_dist/` |

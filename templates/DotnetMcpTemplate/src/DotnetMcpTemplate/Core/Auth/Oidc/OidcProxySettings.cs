@@ -2,8 +2,11 @@ using System.ComponentModel.DataAnnotations;
 
 namespace DotnetMcpTemplate.Core.Auth.Oidc;
 
-/// <summary>The OAuth proxy: this server acts as the OAuth authorization server for MCP clients.</summary>
-public sealed class OidcProxySettings : IValidatableObject
+/// <summary>
+/// The OAuth proxy: this server acts as the OAuth authorization server for MCP clients. Sign-ins are kept in Redis
+/// (REDIS_URL, see Core/Redis).
+/// </summary>
+public sealed class OidcProxySettings
 {
     /// <summary>Signs server tokens and encrypts stored IdP tokens. Rotating it signs everyone out.</summary>
     [ConfigurationKeyName("AUTH_TOKEN_SIGNING_KEY")]
@@ -39,25 +42,4 @@ public sealed class OidcProxySettings : IValidatableObject
     [ConfigurationKeyName("AUTH_CLIENT_REGISTRATION_DAYS")]
     [Range(1, 3650)]
     public int ClientRegistrationDays { get; init; } = 90;
-
-    /// <summary>
-    /// Where sign-ins are kept. file: on disk, survives restarts (one instance). redis: shared by several instances,
-    /// through the app's Redis connection (REDIS_URL or your IRedisConnectionFactory, see Core/Redis).
-    /// memory: lost on every restart (tests).
-    /// </summary>
-    [ConfigurationKeyName("AUTH_STORE")]
-    [AllowedValues("file", "redis", "memory")]
-    public string Store { get; init; } = "file";
-
-    /// <summary>Folder for AUTH_STORE=file, relative to the working directory. Keep it out of git and on a volume in Docker.</summary>
-    [ConfigurationKeyName("AUTH_STORE_PATH")]
-    public string StorePath { get; init; } = ".data/auth";
-
-    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
-    {
-        if (Store == "file" && string.IsNullOrWhiteSpace(StorePath))
-        {
-            yield return new ValidationResult("AUTH_STORE_PATH: required when AUTH_STORE=file.");
-        }
-    }
 }

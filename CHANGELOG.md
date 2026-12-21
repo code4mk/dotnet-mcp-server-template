@@ -25,15 +25,16 @@ First release.
   changed).
 - **Users sign in once:** rotating refresh tokens renew expired access tokens; every refresh extends the session and
   the client registration; a 30-second reuse window (`AUTH_REFRESH_REUSE_SECONDS`) makes concurrent refreshes and
-  retries safe; sign-ins are stored in files by default (`AUTH_STORE=file`, a `/data` volume in Docker) so restarts
-  and deploys don't sign anyone out, or in Redis for several instances.
+  retries safe; sign-ins are stored in Redis, so restarts and deploys don't sign anyone out and every instance shares
+  them.
 - **MCP Apps UI** (`ui/`): ext-apps 2, React 19, Vite 8, Tailwind 4. One folder per view, shared host connection
   (`useToolOutput`, `useCallTool`, `useMcpApp`), host theme tokens, zod-validated tool outputs, failed / cancelled
   results shown in the view, dev sandbox with sample data (left out of production bundles), per-entry or full
   builds. Sample `projects-dashboard` with drill-down through `list_projects`.
-- **Redis** (optional): one shared StackExchange.Redis 3 connection for the auth store and your own code;
-  `REDIS_URL` as a `redis://` / `rediss://` URL or a connection string (cluster, Sentinel, TLS); `IRedisConnectionFactory`
-  to connect any vendor with code (Azure Entra ID, AWS, GCP, client certificates); `redis` check in `GET /health`.
+- **Redis** (holds the sign-ins of `AUTH_PROVIDER=oidc`): one shared StackExchange.Redis 3 connection for the auth
+  store and your own code; `REDIS_URL` as a `redis://` / `rediss://` URL or a connection string (cluster, Sentinel,
+  TLS); `IRedisConnectionFactory` to connect any vendor with code (Azure Entra ID, AWS, GCP, client certificates);
+  `redis` check in `GET /health`.
 - **Typed API clients** (`ApiClient` base) with env-configured auth (`bearer`, `api_key`, `basic`,
   `client_credentials`, user token), retries, circuit breaker, timeouts, correlation ids.
 - **Settings:** `.env` (DotNetEnv) plus typed settings validated at startup; `APP_PORT`, `APP_URL`; dual-stack

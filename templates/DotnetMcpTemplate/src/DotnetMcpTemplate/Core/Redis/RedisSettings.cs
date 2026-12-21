@@ -1,8 +1,8 @@
 namespace DotnetMcpTemplate.Core.Redis;
 
 /// <summary>
-/// Used by the default <see cref="IRedisConnectionFactory"/>. Registered only when Redis is used (AUTH_STORE=redis or
-/// <c>services.AddAppRedis(...)</c>), so apps without Redis need no values.
+/// Used by the default <see cref="IRedisConnectionFactory"/>. Registered only when Redis is used (the oidc auth
+/// provider, or <c>services.AddAppRedis(...)</c>), so apps without Redis need no values.
 /// </summary>
 public sealed class RedisSettings
 {

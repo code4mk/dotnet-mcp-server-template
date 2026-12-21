@@ -2,7 +2,6 @@ using DotnetMcpTemplate.Core.Auth.Providers;
 using DotnetMcpTemplate.Core.Common.Settings;
 using DotnetMcpTemplate.Core.Redis;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
@@ -27,23 +26,12 @@ public sealed class OidcAuthProvider : IAuthProvider
         services.AddEnvSettings<OidcSettings>(context.Configuration);
         services.AddEnvSettings<OidcProxySettings>(context.Configuration);
 
-        var proxy = context.Configuration.ReadEnvSettings<OidcProxySettings>();
-        if (proxy.Store == "redis")
-        {
-            // The app's shared Redis connection: REDIS_URL by default, or your IRedisConnectionFactory.
-            services.AddAppRedis(context.Configuration);
-            services.AddStackExchangeRedisCache(options => options.InstanceName = "mcp-auth:");
-            services.AddOptions<RedisCacheOptions>()
-                .Configure<RedisConnection>((options, redis) => options.ConnectionMultiplexerFactory = redis.GetAsync);
-        }
-        else if (proxy.Store == "file")
-        {
-            services.AddSingleton<IDistributedCache>(sp => new FileDistributedCache(proxy.StorePath, sp.GetRequiredService<TimeProvider>()));
-        }
-        else
-        {
-            services.AddDistributedMemoryCache();
-        }
+        // Sign-ins live in Redis, so they survive restarts and are shared by every instance: the app's shared
+        // connection, REDIS_URL by default or your IRedisConnectionFactory.
+        services.AddAppRedis(context.Configuration);
+        services.AddStackExchangeRedisCache(options => options.InstanceName = "mcp-auth:");
+        services.AddOptions<RedisCacheOptions>()
+            .Configure<RedisConnection>((options, redis) => options.ConnectionMultiplexerFactory = redis.GetAsync);
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddHttpClient(HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(30));

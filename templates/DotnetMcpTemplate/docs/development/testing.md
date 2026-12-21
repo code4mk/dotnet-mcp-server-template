@@ -54,6 +54,8 @@ public sealed class InvoiceToolTests(McpServerFactory factory) : IClassFixture<M
 - **Fakes:** override `ConfigureTestServices` in a factory subclass to replace more services.
 - **Settings:** pass overrides to the protected `McpServerFactory(overrides)` constructor (see
   `OidcProxyServerFactory`, which runs the whole OAuth flow against `FakeIdentityProvider`).
+- **No Redis needed:** `OidcProxyServerFactory` replaces the Redis sign-in store with one in-memory store shared by
+  every test server, so restarts and several instances behave as they do with a real Redis.
 - **Every class joins `[Collection(ServerCollection.Name)]`:** settings are environment variables read at startup,
   so servers must not start in parallel.
 

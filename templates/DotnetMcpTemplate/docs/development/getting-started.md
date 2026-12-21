@@ -47,8 +47,7 @@ cd ui && pnpm run watch                          # optional, second terminal: re
 | `ui/src/**` (with `pnpm run watch`) | Bundle rebuilt into `ui_dist/`; the next `resources/read` returns it, no restart |
 | `.env` | Read once at startup: press **Ctrl+R** in the `dotnet watch` terminal to restart |
 
-MCP clients reconnect on their own after a restart and stay signed in: sign-ins are kept in `.data/auth`
-(`AUTH_STORE=file`). Only `AUTH_STORE=memory` loses them on restart.
+MCP clients reconnect on their own after a restart and stay signed in: sign-ins are kept in Redis (`REDIS_URL`).
 
 ## Docker
 

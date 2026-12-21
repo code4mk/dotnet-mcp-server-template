@@ -1,9 +1,9 @@
 # Redis
 
-Redis is optional. You need it when you run **several instances** (they must share sign-ins: `AUTH_STORE=redis`), or
-when your own code wants a shared cache, locks or rate limits. The app has **one Redis connection**
-(StackExchange.Redis), used by the auth store and by your code alike, and **one place to decide how it connects**:
-`IRedisConnectionFactory`.
+Redis holds the sign-ins of `AUTH_PROVIDER=oidc`, so the server needs one unless authentication is off
+(`MCP_AUTH_MODE=none`) or `AUTH_PROVIDER=jwt`. Your own code can use it too, for a shared cache, locks or rate limits.
+The app has **one Redis connection** (StackExchange.Redis), used by the auth store and by your code alike, and **one
+place to decide how it connects**: `IRedisConnectionFactory`.
 
 ```text
 Core/Redis/
@@ -17,7 +17,6 @@ Core/Redis/
 ## With a connection string: nothing to write
 
 ```bash
-AUTH_STORE=redis
 REDIS_URL=rediss://default:password@my-cache.example.com:6380/0
 ```
 
@@ -112,7 +111,7 @@ Settings your factory needs (secret ids, certificate paths) go in a settings cla
 ## Using Redis in your code
 
 ```csharp
-// Integrations/IntegrationsSetup.cs: only needed when AUTH_STORE isn't redis
+// Integrations/IntegrationsSetup.cs: only needed when the oidc provider isn't active
 services.AddAppRedis(configuration);
 ```
 
@@ -132,7 +131,7 @@ the auth store uses `mcp-auth:`.
 
 ## Operations
 
-- **Several instances** need `AUTH_STORE=redis` *and* the same `AUTH_TOKEN_SIGNING_KEY` on every instance.
+- **Several instances** share one Redis and need the same `AUTH_TOKEN_SIGNING_KEY` on every instance.
 - **Persistence:** sign-ins live in Redis. Use a Redis with persistence or replication, or everyone signs in again
   after a Redis restart.
 - **Health:** `GET /health` includes `redis` whenever Redis is registered. Point your load balancer or orchestrator at it.

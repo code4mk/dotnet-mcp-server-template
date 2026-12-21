@@ -54,20 +54,15 @@ Users sign in once. After that the client keeps them signed in on its own:
 3. **Retries are safe:** for `AUTH_REFRESH_REUSE_SECONDS` (30) after a refresh, the old refresh token returns the same
    new tokens again. Two requests refreshing at once, or a retry after a lost response, don't sign the user out.
    After that window, reuse is rejected.
-4. **Restarts are safe:** sign-ins are stored where a restart can't lose them.
+4. **Restarts are safe:** sign-ins live in Redis (`REDIS_URL`, or your own connection factory, see [Redis](redis.md)),
+   so a restart or deploy loses none of them, and every instance reads the same ones.
 
-| `AUTH_STORE` | Use for | Restarts / deploys |
-| --- | --- | --- |
-| `file` (default) | One instance | Kept, in `AUTH_STORE_PATH` (`.data/auth`; `/data/auth` on a volume in Docker) |
-| `redis` | Several instances (`REDIS_URL` or your own connection factory, see [Redis](redis.md)) | Kept, and shared between instances |
-| `memory` | Tests | **Lost: every user signs in again** |
+Users are signed out when `AUTH_TOKEN_SIGNING_KEY` changes (it signs tokens and encrypts stored IdP tokens), when
+Redis loses its data, or after the inactivity period. Several instances share one Redis and need the same
+`AUTH_TOKEN_SIGNING_KEY` everywhere.
 
-Users are signed out when `AUTH_TOKEN_SIGNING_KEY` changes (it signs tokens and encrypts stored IdP tokens), when the
-store is deleted, or after the inactivity period. Several instances: set `AUTH_STORE=redis` and `REDIS_URL`, and the
-same `AUTH_TOKEN_SIGNING_KEY` everywhere.
-
-The store holds client registrations, sessions (user claims, encrypted IdP tokens) and hashed refresh tokens: keep
-`.data/` out of git (it is ignored) and back the Docker volume up like any other user data.
+The store holds client registrations, sessions (user claims, encrypted IdP tokens) and hashed refresh tokens under the
+`mcp-auth:` prefix: run a Redis with persistence and back it up like any other user data.
 
 ## Provider `jwt`
 

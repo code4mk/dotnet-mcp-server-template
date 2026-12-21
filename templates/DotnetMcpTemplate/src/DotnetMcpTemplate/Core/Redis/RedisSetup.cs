@@ -8,7 +8,7 @@ public static class RedisSetup
 {
     /// <summary>
     /// Registers the shared Redis connection: <see cref="RedisConnection"/>, <see cref="IConnectionMultiplexer"/> and a
-    /// "redis" check in GET /health. AUTH_STORE=redis calls it; call it yourself to use Redis in your own code.
+    /// "redis" check in GET /health. The oidc auth provider calls it; call it yourself to use Redis in your own code.
     /// Calling it more than once is harmless.
     /// </summary>
     public static IServiceCollection AddAppRedis(this IServiceCollection services, IConfiguration configuration)
