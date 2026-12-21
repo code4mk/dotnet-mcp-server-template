@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "app": "dotnetmcptemplate-slug",
+  "format": "independent",
+  "assetBaseUrl": null,
+  "entries": {
+    "projects": {
+      "dir": "apps/projects",
+      "file": "apps/projects/index.html",
+      "resourceUri": "ui://dotnetmcptemplate-slug/projects",
+      "assets": [
+        {
+          "path": "apps/projects/assets/index-BTouDWfi.js",
+          "type": "script"
+        },
+        {
+          "path": "apps/projects/assets/index-DyC65AfF.css",
+          "type": "style"
+        }
+      ]
+    },
+    "search": {
+      "dir": "apps/search",
+      "file": "apps/search/index.html",
+      "resourceUri": "ui://dotnetmcptemplate-slug/search",
+      "assets": [
+        {
+          "path": "apps/search/assets/index-BJ1wHZQM.js",
+          "type": "script"
+        },
+        {
+          "path": "apps/search/assets/index-DyC65AfF.css",
+          "type": "style"
+        }
+      ]
+    },
+    "users": {
+      "dir": "apps/users",
+      "file": "apps/users/index.html",
+      "resourceUri": "ui://dotnetmcptemplate-slug/users",
+      "assets": [
+        {
+          "path": "apps/users/assets/index-C6XrMxIY.js",
+          "type": "script"
+        },
+        {
+          "path": "apps/users/assets/index-DyC65AfF.css",
+          "type": "style"
+        }
+      ]
+    }
+  }
+}

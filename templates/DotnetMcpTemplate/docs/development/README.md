@@ -17,7 +17,7 @@ Read top to bottom when you're new; jump to a section when you have a task.
 | [Tools, resources and prompts](tools-resources-prompts.md) | Where each lives (`Features/`), attributes, naming, errors, annotations |
 | [Validation](validation.md) | Argument attributes, `ValidationFilter`, `IValidatableObject`, service rules |
 | [MCP Apps](mcp-apps.md) | Interactive views for tools: bundle, `ui://` resource, tool link |
-| [MCP Apps UI workspace](../../ui/README.md) | `ui/` layout, host connection, schemas, sandbox, building entries, adding a view |
+| [MCP App views](../../mcp-app/README.md) | `mcp-app/` layout, reading the invocation, calling tools, fixtures, building |
 
 ## 3. Connect data
 
@@ -51,7 +51,7 @@ Read top to bottom when you're new; jump to a section when you have a task.
 | Use IdP roles or groups | [Auth → Roles, groups and other IdP claims](authentication-and-authorization.md#roles-groups-and-other-idp-claims) |
 | Read the user's claims, or add claims to the token | [Users and claims](users-and-claims.md) |
 | Sync users to my backend or fetch permissions at sign-in | [Users and claims → At sign-in](users-and-claims.md#at-sign-in-isigninhandler-oidc-provider) |
-| Show a UI for a tool | [MCP Apps](mcp-apps.md), then [Adding a view](../../ui/README.md#adding-a-view) |
+| Show a UI for a tool | [MCP Apps](mcp-apps.md), then [Adding a view](mcp-apps.md#adding-a-view) |
 | Fix a login problem | [Auth → The OIDC proxy](authentication-and-authorization.md#the-oidc-proxy) |
 | Test a tool with auth | [Testing → Integration tests](testing.md#integration-tests-the-server-as-a-client-sees-it) |
 

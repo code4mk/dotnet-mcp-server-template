@@ -33,7 +33,7 @@ Settings that only apply when a feature is on (`OidcSettings` and `OidcProxySett
 | `APP_URL` | `http://localhost:${APP_PORT}` | Public URL; token audience and issuer. Set it behind a proxy |
 | `MCP_SERVER_NAME`, `MCP_PATH`, `MCP_INSTRUCTIONS` | | MCP server identity and endpoint |
 | `AUTH_ENABLE` | `true` | `false`: no login, a fixed developer user (dev only) |
-| `MCP_UI_DIST_DIR` | `ui_dist` next to the app | MCP App bundles |
+| `MCP_UI_DIR` | `ui` next to the app | The MCP Apps build from `mcp-app/` |
 | `OIDC_*` | | Identity provider (see authentication-and-authorization.md) |
 | `AUTH_*` | | OAuth proxy: signing key, lifetimes, redirect URIs, consent |
 | `REDIS_*` | `localhost:6379` | Redis: sign-ins (unless `AUTH_ENABLE=false`), and your own use (see [Redis](redis.md)) |

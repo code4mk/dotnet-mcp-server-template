@@ -27,10 +27,10 @@ First release.
   refresh extends the session and the client registration; a 30-second reuse window makes concurrent refreshes and
   retries safe; sign-ins are stored in Redis, so restarts and deploys don't sign anyone out and every instance shares
   them.
-- **MCP Apps UI** (`ui/`): ext-apps 2, React 19, Vite 8, Tailwind 4. One folder per view, shared host connection
-  (`useToolOutput`, `useCallTool`, `useMcpApp`), host theme tokens, zod-validated tool outputs, failed / cancelled
-  results shown in the view, dev sandbox with sample data (left out of production bundles), per-entry or full
-  builds. Sample `projects-dashboard` with drill-down through `list_projects`.
+- **MCP Apps** (`mcp-app/`): a Suku project on the MCP Apps SDK 2 (React 19, Vite, Tailwind 4), one directory per
+  tool. The server reads `suku-manifest.json`, registers a `ui://` resource per entry and inlines its assets into
+  one document. Typed tool contract, host theme, fixtures with scenarios for `pnpm dev` (no server, no host).
+  Views for `show_projects_dashboard` (drill-down through `list_projects`), `search_users` and `search`.
 - **Redis** (holds the sign-ins of `AUTH_PROVIDER=oidc`): one shared StackExchange.Redis 3 connection for the auth
   store and your own code; configured by parts (`REDIS_HOST` with one or several hosts, `REDIS_PORT`, `REDIS_USER`,
   `REDIS_PASSWORD`, `REDIS_DATABASE`, `REDIS_SSL`, `REDIS_CLUSTER`); `IRedisConnectionFactory` to connect any vendor

@@ -29,10 +29,11 @@ repository.
 ## Rules
 
 - Keep `DotnetMcpTemplate` as the placeholder name everywhere (`sourceName`). Never rename it.
-- Keep `dotnetmcptemplate-slug` where a lowercase, dash-only name is needed (Docker image, Compose, `ui/package.json`).
+- Keep `dotnetmcptemplate-slug` where a lowercase, dash-only name is needed (Docker image, Compose, the MCP Apps
+  resource URIs in `mcp-app/suku.config.ts`).
 - Set NuGet package versions only in `templates/DotnetMcpTemplate/Directory.Packages.props`.
-- After changing anything in `templates/DotnetMcpTemplate/ui/`, run `pnpm run build` there and commit the updated
-  bundles in `src/DotnetMcpTemplate/ui_dist/`. CI fails when they are stale.
+- After changing anything in `templates/DotnetMcpTemplate/mcp-app/`, run `pnpm build` there and commit the updated
+  build in `src/DotnetMcpTemplate/ui/`. CI fails when it is stale.
 - Never commit or pack `.env`. It's git-ignored and excluded in `TemplatePack.csproj`, and CI and `publish` fail if a
   `.env` ends up in the package. `.env.example` is the committed one.
 - Never create projects inside this repository.
@@ -132,7 +133,7 @@ The workflow validates the version, packs the template with it, checks the packa
 | `No templates found matching: 'code4mk-mcp'` | Install the template and check `dotnet new list code4mk-mcp` |
 | Namespaces like `my_app.Mcp` | Dashes were used in `-n`. Use PascalCase in `-n` and dashes only in `-o` |
 | New project contains another project | `dotnet new` ran inside the template repo. Delete it and run from another folder |
-| `template-ci` fails on "Committed bundles match the source" | Run `pnpm run build` in `templates/DotnetMcpTemplate/ui` and commit `ui_dist/` |
+| `template-ci` fails on "The committed build matches the source" | Run `pnpm build` in `templates/DotnetMcpTemplate/mcp-app` and commit `src/DotnetMcpTemplate/ui/` |
 | `publish` fails on "Package contains no local-only files" | A `.env` got into the package: check the excludes in `TemplatePack.csproj` |
 | README images missing on nuget.org | Push `main` (images load from GitHub); nuget.org caches the README per version |
 | `409 Conflict` on push | That version already exists on nuget.org: bump the version |

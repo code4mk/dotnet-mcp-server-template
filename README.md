@@ -83,7 +83,7 @@ acme-mcp/
 │   ├── Models/             Request / response DTOs
 │   ├── Integrations/       One folder per external API
 │   ├── Core/               Auth, MCP setup and filters, validation, settings, errors: plumbing you rarely touch
-│   └── ui_dist/            Built MCP App bundles
+│   └── ui/                 The MCP Apps build from mcp-app/
 ├── ui/                     MCP App views (React + Vite + Tailwind)
 ├── tests/                  Unit, Integration, Architecture (mirror src/)
 ├── docs/                   Guides and ADRs
@@ -118,7 +118,7 @@ public sealed class InvoiceTools(IInvoiceService invoices)
 Each generated project includes its docs. Browse them on GitHub:
 
 - [Development guides](https://github.com/code4mk/dotnet-mcp-server-template/blob/main/templates/DotnetMcpTemplate/docs/development/README.md): getting started, configuration, tools, validation, MCP Apps, API clients, auth, testing, connecting clients
-- [MCP Apps UI workspace](https://github.com/code4mk/dotnet-mcp-server-template/blob/main/templates/DotnetMcpTemplate/ui/README.md)
+- [MCP App views](https://github.com/code4mk/dotnet-mcp-server-template/blob/main/templates/DotnetMcpTemplate/mcp-app/README.md)
 - [Architecture decisions](https://github.com/code4mk/dotnet-mcp-server-template/blob/main/templates/DotnetMcpTemplate/docs/README.md)
 - [Changelog](https://github.com/code4mk/dotnet-mcp-server-template/blob/main/CHANGELOG.md)
 

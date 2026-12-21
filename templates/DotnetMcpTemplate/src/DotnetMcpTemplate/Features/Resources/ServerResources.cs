@@ -16,7 +16,7 @@ public sealed class ServerResources(McpSettings settings)
         # {settings.ServerName} {AppVersion.Current}
 
         - Tools: `search` (public), `whoami`, `get_user`, `search_users`, `list_projects`, `create_project` (needs `projects:write`), `show_projects_dashboard`.
-        - Resources: `users://{"{id}"}`, `projects://{"{id}"}`, `ui://projects-dashboard`.
+        - Resources: `users://{"{id}"}`, `projects://{"{id}"}`, `ui://dotnetmcptemplate-slug/projects`.
         - Prompts: `search_help`, `summarize_user`, `project_status_report`.
         """;
 }

@@ -1,5 +1,6 @@
-using DotnetMcpTemplate.Core.Mcp.Filters;
+using DotnetMcpTemplate.Core.Common.Settings;
 using DotnetMcpTemplate.Core.Mcp.Apps;
+using DotnetMcpTemplate.Core.Mcp.Filters;
 using DotnetMcpTemplate.Core.Validation;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol.Extensions.Apps;
@@ -14,10 +15,13 @@ public static class McpSetup
     /// Registers the MCP server: every [McpServerToolType], [McpServerResourceType] and [McpServerPromptType]
     /// class in this project, authorization, validation, error mapping, call logging and MCP Apps.
     /// </summary>
-    public static IServiceCollection AddAppMcpServer(this IServiceCollection services)
+    public static IServiceCollection AddAppMcpServer(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
+        var app = configuration.ReadEnvSettings<AppSettings>();
+        var ui = UiBundles.Load(configuration.ReadEnvSettings<McpAppsSettings>(), environment.ContentRootPath, app.IsDev);
+
         services.AddSingleton<McpHandlerRegistry>();
-        services.AddSingleton<UiBundles>();
+        services.AddSingleton(ui);
 
         services.AddOptions<McpServerOptions>()
             .Configure<McpSettings>((options, settings) =>
@@ -35,6 +39,7 @@ public static class McpSetup
             .WithToolsFromAssembly()
             .WithResourcesFromAssembly()
             .WithPromptsFromAssembly()
+            .WithResources(UiAppResources.From(ui))                     // MCP Apps built in mcp-app/
             .WithMcpApps()                                              // [McpAppUi] → _meta.ui.resourceUri
             .WithRequestFilters(filters =>
             {

@@ -4,6 +4,7 @@ using DotnetMcpTemplate.Models.Requests;
 using DotnetMcpTemplate.Models.Responses;
 using DotnetMcpTemplate.Services;
 using Microsoft.AspNetCore.Authorization;
+using ModelContextProtocol.Extensions.Apps;
 using ModelContextProtocol.Server;
 
 namespace DotnetMcpTemplate.Features.Tools;
@@ -20,7 +21,8 @@ public sealed class UserTools(IUserService users)
         CancellationToken cancellationToken) =>
         users.GetAsync(id, cancellationToken);
 
-    [McpServerTool(Name = "search_users", Title = "Search users", ReadOnly = true, Destructive = false, Idempotent = true)]
+    [McpServerTool(Name = "search_users", Title = "Search users", ReadOnly = true, Destructive = false, Idempotent = true, UseStructuredContent = true)]
+    [McpAppUi(ResourceUri = "ui://dotnetmcptemplate-slug/users")]
     [Description("Finds users by name, username or email, one page at a time.")]
     public Task<PagedResult<UserDto>> SearchUsers(SearchUsersRequest request, CancellationToken cancellationToken) =>
         users.SearchAsync(request, cancellationToken);

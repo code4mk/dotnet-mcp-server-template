@@ -44,7 +44,7 @@ cd ui && pnpm run watch                          # optional, second terminal: re
 | You change | What happens |
 | --- | --- |
 | C# code (tools, services, ...) | Hot reload, or an automatic rebuild + restart (add `--non-interactive` to skip the prompt) |
-| `ui/src/**` (with `pnpm run watch`) | Bundle rebuilt into `ui_dist/`; the next `resources/read` returns it, no restart |
+| `mcp-app/src/**` (with `pnpm build`) | Rebuilt into `src/DotnetMcpTemplate/ui/`; the next `resources/read` returns it, no restart |
 | `.env` | Read once at startup: press **Ctrl+R** in the `dotnet watch` terminal to restart |
 
 MCP clients reconnect on their own after a restart and stay signed in: sign-ins are kept in Redis (`REDIS_HOST`).

@@ -4,7 +4,7 @@ namespace DotnetMcpTemplate.Core.Mcp.Apps;
 
 public sealed class McpAppsSettings : IEnvSettings
 {
-    /// <summary>Directory holding built UI bundles (one .html per entry). Empty = ui_dist next to the app.</summary>
-    [ConfigurationKeyName("MCP_UI_DIST_DIR")]
-    public string? DistDir { get; init; }
+    /// <summary>The MCP Apps build (suku-manifest.json and its entries). Empty = ui/ next to the app.</summary>
+    [ConfigurationKeyName("MCP_UI_DIR")]
+    public string? Directory { get; init; }
 }
