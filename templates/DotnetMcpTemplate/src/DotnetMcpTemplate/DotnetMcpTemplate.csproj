@@ -26,7 +26,7 @@
 
   <ItemGroup>
     <!-- The MCP Apps build from mcp-app/ (manifest, documents and assets) ships next to the app. -->
-    <None Include="ui\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="ui/**/*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
