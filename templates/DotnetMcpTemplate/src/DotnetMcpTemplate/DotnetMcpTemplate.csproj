@@ -4,6 +4,14 @@
     <RootNamespace>DotnetMcpTemplate</RootNamespace>
     <Version>1.0.0</Version>
     <UserSecretsId>0b0e3a61-6a0d-4e0b-9e53-3e1a1d6b7c07</UserSecretsId>
+    <!--
+      The server has no wwwroot and never calls UseStaticFiles, so static web assets discovery finds
+      nothing. The SDK then skips writing obj/<config>/net10.0/staticwebassets.development.json while
+      still registering it as an expected output, and `dotnet watch` reports it as missing on startup.
+      The MCP Apps build is copied by the None item below, not by static web assets, so turning the
+      feature off costs nothing. Remove this if the project ever gains a wwwroot.
+    -->
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
   </PropertyGroup>
 
   <ItemGroup>
