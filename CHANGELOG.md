@@ -1,5 +1,30 @@
 # Changelog
 
+## [2.0.1] - 2026-12-22
+
+A patch release. Nothing in an existing project has to change; the fixes land in projects scaffolded from here on.
+
+### Fixed
+
+- **A scaffolded project's first CI run no longer fails.** The MCP App was named after the template, so
+  `dotnet new` rewrote that name inside the committed UI build while the bundle filenames kept their old content
+  hashes. The first `pnpm build` re-hashed them and the `mcp-app` workflow's up-to-date check failed on a
+  repository nobody had touched. The app is now the fixed literal `mcp-app`, which no template replacement can
+  reach, so the committed build stays valid as scaffolded. Resource URIs are `ui://mcp-app/projects`,
+  `ui://mcp-app/search` and `ui://mcp-app/users` in every project; they no longer carry the project name.
+- **The Docker image and Compose project placeholder is now `dotnetmcptemplate-image`.** It used to share one
+  literal with the MCP App name, which is what tangled the two together above. `dotnet new` still renames it to
+  the project's slug.
+- **The UI bundle's path-traversal guard is covered by its test.** The test asserted only the exception type, and
+  a neighbouring check threw the same type, so the guard could be deleted outright and the test still passed.
+
+### Security
+
+- **Microsoft.Bcl.Cryptography is pinned to 10.0.16**, resolving CVE-2026-128145
+  ([GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg), high, denial of service). It arrives
+  through `Microsoft.IdentityModel.Tokens` and previously resolved to 10.0.2, so a scaffolded build opened with 8
+  NU1903 warnings.
+
 ## [2.0.0] - 2026-12-22
 
 Breaking. The configuration surface is much smaller, the MCP Apps workspace is new, and one folder was renamed.
