@@ -70,12 +70,12 @@ The store holds client registrations, sessions (user claims, encrypted IdP token
 ## Authorization
 
 - `[Authorize]`: any signed-in user. `[AllowAnonymous]`: no scope needed; items a user can't call are hidden from lists.
-- Policies in `Core/Auth/Policies.cs`: `Policies.ProjectsWrite` (scope). Add your own there.
+- Policies in `Core/Auth/Policies.cs`: `Policies.PostsRead` (scope), applied to the `posts://{id}` resource. Add your own there.
 - Scopes are read from `scope` and `scp` in any format, so policies work with every IdP.
 
 ## Scopes
 
-Scopes are defined in code, in `Core/Auth/AppScopes.cs` (`mcp:tools`, `projects:write`), and advertised in the OAuth
+Scopes are defined in code, in `Core/Auth/AppScopes.cs` (`mcp:tools`, `posts:read`), and advertised in the OAuth
 metadata. A client gets **only the scopes it requests**; one that requests none is signed in with no extra
 permissions, so tools behind a scope policy refuse it. To add a scope:
 

@@ -22,12 +22,16 @@ an in-memory `ISampleApiClient`:
 
 ```csharp
 private readonly FakeSampleApiClient _api = new();
-private readonly ProjectService _service;
+private readonly PostService _service;
 
-public ProjectServiceTests() => _service = new ProjectService(_api, NullLogger<ProjectService>.Instance);
+public PostServiceTests() => _service = new PostService(_api);
 ```
 
-Test business rules here (duplicates, limits, `AppException` kinds), not MCP shapes.
+A service with no external dependency needs no fake at all — `DashboardServiceTests` and `SearchServiceTests`
+construct `new DashboardService(new DemoData())` and assert against it directly. Both kinds are in the
+template on purpose: most services are one or the other.
+
+Test business rules here (paging, limits, `AppException` kinds), not MCP shapes.
 
 ## Integration tests: the server as a client sees it
 
@@ -50,7 +54,8 @@ public sealed class InvoiceToolTests(McpServerFactory factory) : IClassFixture<M
 ```
 
 - **Auth:** `TestAuthServerFactory` accepts `Bearer test|{userId}|{scopes}` instead of a sign-in. Build tokens with
-  `TestAuthProvider.Token("alice", scopes: "mcp:tools projects:write")`; `null` connects anonymously.
+  `TestAuthProvider.Token("alice", scopes: "mcp:tools posts:read")`. The MCP endpoint itself is behind
+  `RequireAuthorization()`, so `null` is refused with 401 rather than connecting anonymously.
 - **Fakes:** override `ConfigureTestServices` in a factory subclass to replace more services.
 - **Settings:** pass overrides to the protected `McpServerFactory(overrides)` constructor (see
   `OidcProxyServerFactory`, which runs the whole OAuth flow against `FakeIdentityProvider`).

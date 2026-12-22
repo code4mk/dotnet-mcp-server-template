@@ -61,7 +61,7 @@ public Task<InvoiceDto> GetInvoice(string number, AppUser user, CancellationToke
 | `AppUser` member | |
 | --- | --- |
 | `Id`, `Name`, `Email`, `Username`, `Picture` | Standard OIDC claims (`sub`, `name`, `email`, `preferred_username`, `picture`) |
-| `Scopes`, `HasScope("projects:write")` | Scopes granted to the client (`scope` or `scp`) |
+| `Scopes`, `HasScope("posts:read")` | Scopes granted to the client (`scope` or `scp`) |
 | `Claims` | Every claim of the token as JSON (arrays for repeated claims) |
 | `ClaimValues("roles")` | All values of one claim, `[]` when missing |
 | `IsAuthenticated` | `true` on the MCP endpoint: it always needs a signed-in user |

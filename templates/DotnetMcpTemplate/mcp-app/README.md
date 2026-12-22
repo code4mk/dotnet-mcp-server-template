@@ -25,8 +25,9 @@ suku.config.ts                app name, build output, Vite plugins
 
 | Entry | Opened by | Reads |
 | --- | --- | --- |
-| `projects` | `show_projects_dashboard` | `ProjectsSummary`, then `list_projects` per owner |
-| `users` | `search_users` | `PagedResult<UserDto>`, paging through `search_users` |
+| `dashboard` | `show_dashboard` | `DashboardSummary` (demo workspace, no tool call) |
+| `posts` | `list_posts` | `PagedResult<PostDto>`, paging through `list_posts` |
+| `users` | `list_users` | `PagedResult<UserDto>`, paging through `list_users` |
 | `search` | `search` | `SearchResults` |
 
 ## Commands

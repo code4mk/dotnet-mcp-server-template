@@ -28,8 +28,9 @@ server's responses are typed once in `src/contract.ts` (mirroring `Models/Respon
 
 | Entry | Opened by | Reads |
 | --- | --- | --- |
-| `projects` | `show_projects_dashboard` | `ProjectsSummary`, then `list_projects` per owner |
-| `users` | `search_users` | `PagedResult<UserDto>`, paging through `search_users` |
+| `dashboard` | `show_dashboard` | `DashboardSummary` (demo workspace, no tool call) |
+| `posts` | `list_posts` | `PagedResult<PostDto>`, paging through `list_posts` |
+| `users` | `list_users` | `PagedResult<UserDto>`, paging through `list_users` |
 | `search` | `search` | `SearchResults` |
 
 - **The tool already ran.** `useToolInvocation()` carries its result; calling the same tool on mount is a
@@ -45,7 +46,9 @@ server's responses are typed once in `src/contract.ts` (mirroring `Models/Respon
 
 1. `mcp-app/src/tools/<entry>/index.tsx` and `view.tsx` (copy an existing pair). The directory name is the
    entry id, and `ui://<app>/<entry>` is its resource URI.
-2. Declare the tool in `src/types.ts` and add its fixture to `src/mocks/index.ts`.
+2. Declare the tool in `src/types.ts`, in both the `SukuToolMap` and the `AssertToolsTyped` union, and add
+   its fixture to `src/mocks/index.ts`. A tool missing from the union still compiles; it just stops being
+   type-checked, which is the one failure that file exists to prevent.
 3. Put `[McpAppUi(ResourceUri = "ui://<app>/<entry>")]` on the tool that opens it.
 4. `pnpm build`, and commit `src/DotnetMcpTemplate/ui/` with your change.
 

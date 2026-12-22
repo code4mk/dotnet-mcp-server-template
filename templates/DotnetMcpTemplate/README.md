@@ -121,8 +121,9 @@ UI toolchain to change a view.
 
 | Entry | Opened by | What it shows |
 | --- | --- | --- |
-| `projects` | `show_projects_dashboard` | Projects per owner; picking one calls `list_projects` |
-| `users` | `search_users` | A page of users, paging through the same tool |
+| `dashboard` | `show_dashboard` | The demo workspace by owner and status |
+| `posts` | `list_posts` | A page of posts, paging through the same tool |
+| `users` | `list_users` | A page of users, paging through the same tool |
 | `search` | `search` | Hits, each naming a resource the host can read |
 
 ### Setup
@@ -177,8 +178,9 @@ as well.
 
 1. Create `mcp-app/src/tools/<entry>/index.tsx` and `view.tsx` (copy an existing pair). The directory name is
    the entry id.
-2. Declare the tool in `src/types.ts`, add its fixture to `src/mocks/index.ts`, and type its response in
-   `src/contract.ts`.
+2. Declare the tool in `src/types.ts` — in the `SukuToolMap` **and** in the `AssertToolsTyped` union below
+   it, which is not optional: a tool left out of the union is silently unchecked rather than an error. Add
+   its fixture to `src/mocks/index.ts` and type its response in `src/contract.ts`.
 3. Put `[McpAppUi(ResourceUri = "ui://mcp-app/<entry>")]` and `UseStructuredContent = true` on
    the tool that opens it. The resource itself needs no C# change: it comes from the manifest.
 4. `pnpm build` and commit the output.
