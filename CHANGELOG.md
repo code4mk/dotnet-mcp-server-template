@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.0.2] - 2026-12-22
+
+A patch release: three defects, no change to any tool, resource or prompt. Nothing in an existing project has to
+change beyond taking the new MCP Apps build.
+
+### Fixed
+
+- **`dotnet watch` no longer opens with an error.** Every run began `Failed to read
+  '.../staticwebassets.development.json'`. The server has no `wwwroot` and never calls `UseStaticFiles`, so static
+  web assets discovery finds nothing; the SDK then skips writing that manifest while still expecting it, and watch
+  read a file that is never created. The feature is now off (`StaticWebAssetsEnabled`), which costs the project
+  nothing — the MCP Apps build reaches `bin/` through its own `None` item.
+- **A view no longer flashes an empty state at the reader who just opened it.** The data arrives as a host
+  notification a moment after the panel first renders, and all three views read that gap as "nothing to show", so
+  every open began with "Open this from the … tool." They now show the loading skeleton while the runtime
+  connects, the error if it fails, and the empty state only once the runtime is ready and genuinely has no
+  invocation — a standalone preview — where it states the fact and names the tool instead of giving an
+  instruction. The logic is shared, so the views cannot drift apart.
+- **`pnpm build` is quiet again.** Six Rollup warnings about `@__PURE__` comments in zod were noise no project
+  could act on, and noise is how a real warning gets missed. Only that warning, and only from `node_modules`, is
+  filtered: the same mistake in your own `src/` still prints.
+
 ## [2.0.1] - 2026-12-22
 
 A patch release. Nothing in an existing project has to change; the fixes land in projects scaffolded from here on.

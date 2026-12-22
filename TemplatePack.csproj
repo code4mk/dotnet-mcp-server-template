@@ -4,7 +4,7 @@
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>Code4mk.McpServer.Template</PackageId>
-    <PackageVersion>2.0.1</PackageVersion>
+    <PackageVersion>2.0.2</PackageVersion>
     <Title>Code4mk MCP Server</Title>
     <Authors>Code4mk</Authors>
     <Description>Production-ready Model Context Protocol (MCP) server for ASP.NET Core (.NET 10, official C# SDK 2.0): tools, resources and prompts; OAuth for any OIDC identity provider (Entra ID, Google, Auth0, Okta, Keycloak) with consent; MCP Apps UI (React + Tailwind); typed API clients; validation; tests; Docker; docs.</Description>
