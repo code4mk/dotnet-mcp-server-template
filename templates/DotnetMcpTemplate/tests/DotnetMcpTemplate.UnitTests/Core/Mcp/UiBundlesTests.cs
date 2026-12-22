@@ -68,7 +68,9 @@ public sealed class UiBundlesTests : IDisposable
     {
         Build(script: "console.log(1);", style: "body {}", scriptPath: "../../../secrets.js");
 
-        Assert.Throws<McpException>(() => Load().Document("projects"));
+        var error = Assert.Throws<McpException>(() => Load().Document("projects"));
+
+        Assert.Contains("escapes", error.Message);
     }
 
     [Fact]
