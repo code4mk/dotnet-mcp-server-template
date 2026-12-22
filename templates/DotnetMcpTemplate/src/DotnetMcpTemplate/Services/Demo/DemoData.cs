@@ -24,6 +24,11 @@ public sealed class DemoData
     /// come out descending on their own, DashboardService's ordering would be untestable: the test would pass
     /// with the sort deleted. Owner 5 has the most items and appears late, and owners 2 and 3 are tied with
     /// owner 3 appearing first, so both the sort and its tie-break have to be doing real work.
+    ///
+    /// Four places are pinned to these contents and will fail if you edit them, by design:
+    /// DashboardServiceTests.Orders_owners_by_count_then_by_id and .Orders_statuses_by_count_then_by_name,
+    /// ToolTests.A_tool_backed_by_demo_data_needs_no_external_call, and mcp-app/src/data.ts, which mirrors
+    /// this list item for item so the UI's dev fixtures match what the server returns. Update all four.
     /// </summary>
     public IReadOnlyList<DemoItem> Items { get; } =
     [

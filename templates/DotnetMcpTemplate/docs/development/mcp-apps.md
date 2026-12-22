@@ -63,3 +63,19 @@ server's responses are typed once in `src/contract.ts` (mirroring `Models/Respon
 4. `pnpm build`, and commit `src/DotnetMcpTemplate/ui/` with your change.
 
 The resource itself needs no C# change: it comes from the manifest.
+
+### A known limit: UI resources carry no policy
+
+`ui://` resources are registered from the build manifest by `UiAppResources.From`, not from a
+`[McpServerResourceType]` class, so there is nowhere to hang an `[Authorize]` attribute and they are visible
+to every signed-in caller. Scoping a tool therefore does not scope its view.
+
+`list_posts` shows the asymmetry. A caller holding only `mcp:tools` does not see the tool, but still sees
+`ui://mcp-app/posts` in `resources/list` and can read it — verified, not assumed. Nothing leaks: the bundle
+is markup and JavaScript, the post data only ever arrives as the tool's result, and with the tool hidden the
+view renders its empty state ("No data was passed to this view").
+
+It is still backwards. The `demo://{id}` resource exists precisely so that `search` never returns a hit the
+caller cannot read, and this inverts that principle: the caller is shown a view it can never fill. Worth
+knowing before you scope a tool that carries a UI. If you need the view hidden too, register it from a
+resource class of your own instead of from the manifest.
