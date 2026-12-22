@@ -16,7 +16,7 @@ jobs:
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
       - run: dotnet test --no-build -c Release
-      - run: docker build -f docker/Dockerfile -t dotnetmcptemplate-slug:ci .
+      - run: docker build -f docker/Dockerfile -t dotnetmcptemplate-image:ci .
 
   # MCP Apps: typecheck, build every entry, and fail if the committed build is out of date.
   mcp-app:

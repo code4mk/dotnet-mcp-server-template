@@ -1,5 +1,5 @@
 # Build from the repository root:
-#   docker build -f docker/Dockerfile -t dotnetmcptemplate-slug .
+#   docker build -f docker/Dockerfile -t dotnetmcptemplate-image .
 
 # ---------- ui (optional): builds the MCP Apps when mcp-app/package.json exists ----------
 FROM node:22-alpine AS ui

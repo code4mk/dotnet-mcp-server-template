@@ -3,11 +3,11 @@
 #   docker compose -f docker/docker-compose.yml up --build
 # The container listens on APP_PORT and is published on the same host port.
 
-name: dotnetmcptemplate-slug
+name: dotnetmcptemplate-image
 
 services:
   mcp:
-    image: dotnetmcptemplate-slug:latest
+    image: dotnetmcptemplate-image:latest
     build:
       context: ..
       dockerfile: docker/Dockerfile

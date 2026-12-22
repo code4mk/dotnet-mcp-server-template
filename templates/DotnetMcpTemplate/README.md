@@ -259,7 +259,7 @@ See [testing](docs/development/testing.md).
 
 ```bash
 docker compose -f docker/docker-compose.yml up --build                   # local, uses .env
-docker build -f docker/Dockerfile -t dotnetmcptemplate-slug .            # image only
+docker build -f docker/Dockerfile -t dotnetmcptemplate-image .           # image only
 ```
 
 The image rebuilds the MCP Apps when `mcp-app/pnpm-lock.yaml` exists, then runs the server on `APP_PORT` over plain

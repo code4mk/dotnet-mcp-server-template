@@ -29,8 +29,13 @@ repository.
 ## Rules
 
 - Keep `DotnetMcpTemplate` as the placeholder name everywhere (`sourceName`). Never rename it.
-- Keep `dotnetmcptemplate-slug` where a lowercase, dash-only name is needed (Docker image, Compose, the MCP Apps
-  resource URIs in `mcp-app/suku.config.ts`).
+- Two similar-looking literals do different jobs; keep them apart.
+  - `dotnetmcptemplate-image` is the scaffold placeholder for the Docker image and Compose project name
+    (`projectSlug` renames it per project). Keep it wherever a lowercase, dash-only image name is needed.
+  - `dotnetmcptemplate-slug` is the fixed MCP App name behind the `ui://` resource URIs
+    (`mcp-app/suku.config.ts`, the `[McpAppUi]` attributes, `src/DotnetMcpTemplate/ui/`). It is **not** a
+    placeholder and must never be renamed per project: it is baked into the committed bundles, whose
+    filenames carry a hash of that content, so renaming it invalidates those hashes and breaks CI.
 - Set NuGet package versions only in `templates/DotnetMcpTemplate/Directory.Packages.props`.
 - After changing anything in `templates/DotnetMcpTemplate/mcp-app/`, run `pnpm build` there and commit the updated
   build in `src/DotnetMcpTemplate/ui/`. CI fails when it is stale.

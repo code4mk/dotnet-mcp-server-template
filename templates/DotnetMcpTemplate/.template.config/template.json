@@ -27,8 +27,8 @@
       "type": "derived",
       "valueSource": "name",
       "valueTransform": "slug",
-      "replaces": "dotnetmcptemplate-slug",
-      "description": "Lowercase, dash-separated name for Docker image and Compose project."
+      "replaces": "dotnetmcptemplate-image",
+      "description": "Lowercase, dash-separated name for Docker image and Compose project. Replaces the literal `dotnetmcptemplate-image`, which appears only in docker/ and the lines of README.md and the workflow that build the image. `dotnetmcptemplate-slug` looks similar but is NOT a placeholder: it is the fixed MCP App name baked into the committed ui/ build, and renaming it would invalidate the bundles' content hashes."
     }
   },
   "sources": [

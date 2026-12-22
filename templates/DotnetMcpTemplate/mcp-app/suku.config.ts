@@ -6,6 +6,9 @@ import react from "@vitejs/plugin-react";
 
 export default defineSukuConfig({
   // Resource URIs are ui://<name>/<entry>; the C# tools name the same strings in [McpAppUi].
+  // Fixed, not a scaffold placeholder: `dotnet new` leaves it alone. It is baked into the built
+  // bundles under src/DotnetMcpTemplate/ui, whose filenames carry a hash of that content, so
+  // renaming it here means rebuilding with `pnpm build` and committing the result.
   name: "dotnetmcptemplate-slug",
 
   // The server serves the build from src/DotnetMcpTemplate/ui, manifest and all. Commit what it writes.
