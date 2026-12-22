@@ -179,7 +179,7 @@ as well.
    the entry id.
 2. Declare the tool in `src/types.ts`, add its fixture to `src/mocks/index.ts`, and type its response in
    `src/contract.ts`.
-3. Put `[McpAppUi(ResourceUri = "ui://dotnetmcptemplate-slug/<entry>")]` and `UseStructuredContent = true` on
+3. Put `[McpAppUi(ResourceUri = "ui://mcp-app/<entry>")]` and `UseStructuredContent = true` on
    the tool that opens it. The resource itself needs no C# change: it comes from the manifest.
 4. `pnpm build` and commit the output.
 

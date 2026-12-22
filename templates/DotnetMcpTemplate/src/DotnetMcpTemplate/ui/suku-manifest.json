@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "app": "dotnetmcptemplate-slug",
+  "app": "mcp-app",
   "format": "independent",
   "assetBaseUrl": null,
   "entries": {
     "projects": {
       "dir": "apps/projects",
       "file": "apps/projects/index.html",
-      "resourceUri": "ui://dotnetmcptemplate-slug/projects",
+      "resourceUri": "ui://mcp-app/projects",
       "assets": [
         {
-          "path": "apps/projects/assets/index-BTouDWfi.js",
+          "path": "apps/projects/assets/index-Q0l3Mg5N.js",
           "type": "script"
         },
         {
@@ -22,10 +22,10 @@
     "search": {
       "dir": "apps/search",
       "file": "apps/search/index.html",
-      "resourceUri": "ui://dotnetmcptemplate-slug/search",
+      "resourceUri": "ui://mcp-app/search",
       "assets": [
         {
-          "path": "apps/search/assets/index-BJ1wHZQM.js",
+          "path": "apps/search/assets/index-DDYkpfzY.js",
           "type": "script"
         },
         {
@@ -37,10 +37,10 @@
     "users": {
       "dir": "apps/users",
       "file": "apps/users/index.html",
-      "resourceUri": "ui://dotnetmcptemplate-slug/users",
+      "resourceUri": "ui://mcp-app/users",
       "assets": [
         {
-          "path": "apps/users/assets/index-C6XrMxIY.js",
+          "path": "apps/users/assets/index-DElxtkN-.js",
           "type": "script"
         },
         {

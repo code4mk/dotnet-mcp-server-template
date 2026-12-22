@@ -30,7 +30,7 @@ public sealed class ResourceTests(TestAuthServerFactory factory) : IClassFixture
     public async Task Serves_an_mcp_app_as_one_document()
     {
         await using var client = await factory.ConnectAsync(TestAuth.Token("alice"));
-        var result = await client.ReadResourceAsync("ui://dotnetmcptemplate-slug/projects");
+        var result = await client.ReadResourceAsync("ui://mcp-app/projects");
 
         var content = Assert.IsType<TextResourceContents>(Assert.Single(result.Contents));
         Assert.Equal(McpAppsSdk.HtmlMimeType, content.MimeType);
@@ -49,7 +49,7 @@ public sealed class ResourceTests(TestAuthServerFactory factory) : IClassFixture
 
         var ui = resources.Where(resource => resource.Uri.StartsWith("ui://", StringComparison.Ordinal)).Select(resource => resource.Uri);
         Assert.Equal(
-            ["ui://dotnetmcptemplate-slug/projects", "ui://dotnetmcptemplate-slug/search", "ui://dotnetmcptemplate-slug/users"],
+            ["ui://mcp-app/projects", "ui://mcp-app/search", "ui://mcp-app/users"],
             ui.Order());
     }
 }

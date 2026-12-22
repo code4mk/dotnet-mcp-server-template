@@ -134,9 +134,9 @@ dotnet new install ./dotnet-mcp-server-template/templates/DotnetMcpTemplate --fo
 dotnet new code4mk-mcp -n Sample.Mcp -o ../sample-mcp     # always create projects outside the repo
 ```
 
-- `DotnetMcpTemplate` (and `dotnetmcptemplate-image`) are placeholders; keep them. `dotnetmcptemplate-slug` is
-  not one — it is the fixed MCP App name baked into the committed UI bundles. Package versions live in
-  `templates/DotnetMcpTemplate/Directory.Packages.props`.
+- `DotnetMcpTemplate` (and `dotnetmcptemplate-image`) are placeholders; keep them. `mcp-app` is not one — it is
+  the fixed MCP App name baked into the committed UI bundles, the same in every generated project. Package
+  versions live in `templates/DotnetMcpTemplate/Directory.Packages.props`.
 - CI creates a project from the template, builds and tests it, checks the UI bundles, and packs the template.
 - Changing, testing and publishing the template: [nuget-publish.md](https://github.com/code4mk/dotnet-mcp-server-template/blob/main/nuget-publish.md).
 

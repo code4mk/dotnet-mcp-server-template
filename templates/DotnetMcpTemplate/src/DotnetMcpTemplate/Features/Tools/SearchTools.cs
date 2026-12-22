@@ -14,7 +14,7 @@ namespace DotnetMcpTemplate.Features.Tools;
 public sealed class SearchTools(ISearchService search)
 {
     [McpServerTool(Name = "search", Title = "Search projects", ReadOnly = true, Destructive = false, Idempotent = true, UseStructuredContent = true)]
-    [McpAppUi(ResourceUri = "ui://dotnetmcptemplate-slug/search")]
+    [McpAppUi(ResourceUri = "ui://mcp-app/search")]
     [Description("Searches public projects by text. Each result has a resource URI you can read for details.")]
     public async Task<SearchResults> Search(
         [Required, StringLength(100, MinimumLength = 2), Description("Words to search for.")] string query,

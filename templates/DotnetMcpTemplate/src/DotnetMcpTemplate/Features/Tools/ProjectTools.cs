@@ -32,7 +32,7 @@ public sealed class ProjectTools(IProjectService projects)
 
     /// <summary>MCP App: clients that support MCP Apps render the projects entry with this tool's result.</summary>
     [McpServerTool(Name = "show_projects_dashboard", Title = "Projects dashboard", ReadOnly = true, Destructive = false, UseStructuredContent = true)]
-    [McpAppUi(ResourceUri = "ui://dotnetmcptemplate-slug/projects")]
+    [McpAppUi(ResourceUri = "ui://mcp-app/projects")]
     [Description("Shows an interactive dashboard of projects per owner. Also returns the numbers as data.")]
     public Task<ProjectsSummary> ShowProjectsDashboard(CancellationToken cancellationToken) =>
         projects.GetSummaryAsync(cancellationToken);

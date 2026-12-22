@@ -22,7 +22,7 @@ public sealed class UserTools(IUserService users)
         users.GetAsync(id, cancellationToken);
 
     [McpServerTool(Name = "search_users", Title = "Search users", ReadOnly = true, Destructive = false, Idempotent = true, UseStructuredContent = true)]
-    [McpAppUi(ResourceUri = "ui://dotnetmcptemplate-slug/users")]
+    [McpAppUi(ResourceUri = "ui://mcp-app/users")]
     [Description("Finds users by name, username or email, one page at a time.")]
     public Task<PagedResult<UserDto>> SearchUsers(SearchUsersRequest request, CancellationToken cancellationToken) =>
         users.SearchAsync(request, cancellationToken);
