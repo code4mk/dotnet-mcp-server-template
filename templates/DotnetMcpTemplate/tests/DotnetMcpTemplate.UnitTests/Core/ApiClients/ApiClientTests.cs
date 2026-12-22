@@ -11,10 +11,14 @@ public sealed class ApiClientTests
     {
         public HttpRequestMessage? LastRequest { get; private set; }
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        /// <summary>Read here, not from LastRequest: HttpClient disposes the request content once it is sent.</summary>
+        public string? LastBody { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             LastRequest = request;
-            return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") });
+            LastBody = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+            return new HttpResponseMessage(status) { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") };
         }
     }
 
@@ -44,6 +48,22 @@ public sealed class ApiClientTests
         await client.GetPostsAsync(7, CancellationToken.None);
 
         Assert.Equal("https://api.example.com/v1/posts?userId=7", handler.LastRequest!.RequestUri!.ToString());
+    }
+
+    [Fact]
+    public async Task Post_sends_a_json_body_to_the_right_url()
+    {
+        // The only POST the template makes. Nothing in the sample app calls CreatePostAsync, so without this
+        // the request-with-a-body path in ApiClient would be unexercised.
+        var (client, handler) = Create(HttpStatusCode.Created, """{"id":101,"userId":1,"title":"New","body":"Body"}""");
+
+        var created = await client.CreatePostAsync(new SampleCreatePost(1, "New", "Body"), CancellationToken.None);
+
+        Assert.Equal(101, created.Id);
+        Assert.Equal(HttpMethod.Post, handler.LastRequest!.Method);
+        Assert.Equal("https://api.example.com/v1/posts", handler.LastRequest.RequestUri!.ToString());
+
+        Assert.Contains("\"title\":\"New\"", handler.LastBody);
     }
 
     [Fact]

@@ -23,12 +23,23 @@ public sealed class PostServiceTests
     }
 
     [Fact]
+    public async Task Sorts_by_id_whatever_order_the_api_returns()
+    {
+        // The fake hands back 3, 1, 6, 2, 4, 5. Paging a list in the API's order would make page 2 depend on
+        // how the upstream rows happened to come out.
+        var page = await _service.ListAsync(new ListPostsRequest(null, PageSize: 50), CancellationToken.None);
+
+        Assert.Equal([1, 2, 3, 4, 5, 6], page.Items.Select(post => post.Id));
+    }
+
+    [Fact]
     public async Task Filters_by_owner()
     {
         var page = await _service.ListAsync(new ListPostsRequest(OwnerUserId: 1), CancellationToken.None);
 
         Assert.Equal(3, page.TotalCount);
         Assert.All(page.Items, post => Assert.Equal(1, post.OwnerUserId));
+        Assert.Equal([1, 2, 3], page.Items.Select(post => post.Id));
     }
 
     [Fact]

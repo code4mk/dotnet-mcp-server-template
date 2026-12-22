@@ -13,6 +13,11 @@ public interface ISampleApiClient
 
     Task<SamplePost?> GetPostAsync(int id, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Deliberately uncalled. No tool writes to the sample API, so this is the template's only worked example
+    /// of a request with a body — the shape to copy when you add a real write. ApiClientTests covers it, so the
+    /// POST path in <see cref="ApiClient"/> does not rot while nothing in the sample app uses it.
+    /// </summary>
     Task<SamplePost> CreatePostAsync(SampleCreatePost post, CancellationToken cancellationToken);
 }
 

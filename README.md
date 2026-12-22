@@ -26,19 +26,21 @@ with three settings, including the consent screen, encrypted token storage and R
 deploys.
 
 **Tools can show real UI, not just text.** [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) are wired
-end to end: React + Tailwind views that follow the host's theme, call your tools themselves (paging, drill-down),
-validate every response, and preview with sample data without a server.
+end to end: React + Tailwind views that follow the host's theme, call your tools themselves (the posts and
+users views page through results that way), validate every response, and preview with sample data without a
+server.
 
 **The structure stays clean as it grows.** Tools → services → integrations, one direction, enforced by
 architecture tests: the build fails if a tool skips auth, calls an API directly, or leaks external models.
 
 **Errors the model can fix.** Every tool and prompt argument is validated before your code runs; the model gets a
-list like `request.durationDays: High-priority projects must be 90 days or less.` and retries correctly.
+list like `request.page: Page 200 at 50 per page skips the first 9950 posts, past the 500 limit.` and retries
+correctly.
 
 | | |
 | --- | --- |
-| ![MCP App: projects dashboard with drill-down](https://raw.githubusercontent.com/code4mk/dotnet-mcp-server-template/main/assets/mcp-app-dashboard.png) | ![Consent page shown before a new MCP client connects](https://raw.githubusercontent.com/code4mk/dotnet-mcp-server-template/main/assets/consent-page.png) |
-| An MCP App: the tool's result as a dashboard; selecting an owner calls another tool from the view | Consent before a new MCP client connects, then sign-in at your identity provider |
+| ![MCP App: a tool result rendered as a dashboard](https://raw.githubusercontent.com/code4mk/dotnet-mcp-server-template/main/assets/mcp-app-dashboard.png) | ![Consent page shown before a new MCP client connects](https://raw.githubusercontent.com/code4mk/dotnet-mcp-server-template/main/assets/consent-page.png) |
+| An MCP App: the tool's result rendered as a view, themed by the host | Consent before a new MCP client connects, then sign-in at your identity provider |
 
 ## Quick start
 
