@@ -1,5 +1,46 @@
 # Changelog
 
+## [3.0.0] - 2026-12-22
+
+Breaking. The tool surface is smaller and renamed, one scope is renamed, and two resources and a prompt change
+their URIs. Nothing in the plumbing moved: if you have added your own tools, services or policies, they are
+untouched. Update any client that calls the sample tools by name.
+
+### Changed
+
+- **Seven tools become five**: `whoami`, `list_users`, `list_posts`, `show_dashboard` and `search`. Four of
+  them open an MCP App. `search_users` is now `list_users` and its `query` is optional — omit it to list
+  everyone — and `show_projects_dashboard` is now `show_dashboard`.
+- **Two tools read an in-memory workspace instead of the sample API.** `show_dashboard` and `search` answer
+  from `Services/Demo/DemoData.cs`, while `list_users` and `list_posts` still call JSONPlaceholder over HTTP.
+  The contrast is the point: a tool that has to deal with a network call and one that does not are different
+  to write and different to test, and a template that shows only one leaves the other to be imagined.
+- **`search` hits point at `demo://{id}`**, a new public resource, instead of at project URIs. A hit the
+  caller cannot read is worse than no hit, and `search` needs no scope, so neither does the resource behind it.
+- **The `projects:write` scope is now `posts:read`** (`AppScopes.ProjectsWrite` -> `PostsRead`), and it guards
+  the `posts://{id}` resource rather than a tool. Gating a read behind a write-named scope made no sense in a
+  template meant to be read, and with `create_project` gone there was no writer left to name it after.
+- **`projects://{id}` is now `posts://{id}`** and **`project_status_report` is now `post_status_report`**.
+- **The UI entries are `dashboard`, `posts`, `users` and `search`** — `ui://mcp-app/<entry>` — replacing
+  `projects`, `users` and `search`.
+
+### Removed
+
+- `list_projects`, `create_project` and `get_user`, with `IProjectService`, `ProjectDto`, `ProjectsSummary`,
+  `OwnerProjectCount` and `CreateProjectRequest`. Users are still readable one at a time at `users://{id}`.
+
+### Added
+
+- `PostDto`, `DashboardSummary`, `OwnerItemCount`, `StatusCount`, `ListPostsRequest`, `ListUsersRequest`,
+  `IPostService`, `IDashboardService` and the `demo://{id}` resource.
+- **A cross-field validation rule that is actually reachable.** `ListPostsRequest` rejects paging deeper than
+  500 items, comparing `Page` with `PageSize` — the kind of rule an attribute cannot express. It replaces
+  `CreateProjectRequest` as the template's `IValidatableObject` example, and there is now also a test for the
+  case where a single-field attribute fails first and the cross-field rule is correctly not reported.
+- Tests for the scoped resource that assert **both** that it is hidden without `posts:read` **and** that it
+  appears with it. A templated resource never shows up in `resources/list` at all, so an absence-only
+  assertion would have passed with authorization switched off entirely.
+
 ## [2.0.2] - 2026-12-22
 
 A patch release: three defects, no change to any tool, resource or prompt. Nothing in an existing project has to
