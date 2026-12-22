@@ -10,10 +10,12 @@ namespace DotnetMcpTemplate.Features.Resources;
 /// <summary>
 /// The resources behind search hits.
 ///
-/// <b>[AllowAnonymous] is load-bearing.</b> <c>SearchTools</c> is anonymous, so an anonymous caller gets hits
-/// back; if this resource required a sign-in, every one of those hits would point at something the caller
-/// cannot read. A search result that cannot be opened is worse than no result, and authorization is just as
-/// good a way to produce one as a wrong id.
+/// <b>[AllowAnonymous] is load-bearing.</b> It does not mean "no sign-in" — the MCP endpoint itself is behind
+/// <c>RequireAuthorization()</c> (Core/Mcp/McpSetup.cs) — it means "no scope policy on top". <c>SearchTools</c>
+/// carries the same attribute, so a user holding nothing but <c>mcp:tools</c> can run a search and get hits
+/// back. Gate this resource behind a scope and every one of those hits points at something that caller cannot
+/// read. A search result that cannot be opened is worse than no result, and authorization is just as good a
+/// way to produce one as a wrong id.
 ///
 /// It takes <see cref="DemoData"/> rather than a service because there is no business logic to put in
 /// between — the demo workspace is already in memory. Compare <c>PostResources</c>, which goes through

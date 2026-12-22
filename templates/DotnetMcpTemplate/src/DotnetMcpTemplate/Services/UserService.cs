@@ -15,11 +15,11 @@ internal sealed class UserService(ISampleApiClient api) : IUserService
         return ToDto(user);
     }
 
-    public async Task<PagedResult<UserDto>> SearchAsync(SearchUsersRequest request, CancellationToken cancellationToken)
+    public async Task<PagedResult<UserDto>> ListAsync(ListUsersRequest request, CancellationToken cancellationToken)
     {
         var query = request.Query.Trim();
         var matches = (await api.GetUsersAsync(cancellationToken))
-            .Where(u => Contains(u.Name, query) || Contains(u.Username, query) || Contains(u.Email, query))
+            .Where(u => query.Length == 0 || Contains(u.Name, query) || Contains(u.Username, query) || Contains(u.Email, query))
             .OrderBy(u => u.Name, StringComparer.OrdinalIgnoreCase)
             .Select(ToDto);
 

@@ -8,7 +8,6 @@ public static class ServicesSetup
     public static IServiceCollection AddAppServices(this IServiceCollection services)
     {
         services.AddScoped<IUserService, UserService>();
-        services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<IPostService, PostService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<ISearchService, SearchService>();

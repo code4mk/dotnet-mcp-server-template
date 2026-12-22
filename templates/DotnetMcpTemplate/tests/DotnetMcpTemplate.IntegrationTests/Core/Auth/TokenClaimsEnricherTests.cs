@@ -18,7 +18,7 @@ public sealed class TokenClaimsEnricherTests(TokenClaimsEnricherTests.Factory fa
         Assert.Equal(["admin"], token.Claims.Where(c => c.Type == "app_roles").Select(c => c.Value));   // mapped from the IdP
         Assert.Equal("acme", token.GetClaim("tenant").Value);                                            // looked up
         Assert.Equal(FakeIdentityProvider.Subject, token.Subject);                                       // not "someone-else"
-        Assert.Equal("mcp:tools projects:write", token.GetClaim("scope").Value);                         // not "admin:all"
+        Assert.Equal("mcp:tools posts:read", token.GetClaim("scope").Value);                         // not "admin:all"
         Assert.Equal(signIn.ClientId, token.GetClaim("client_id").Value);
 
         // Runs again on refresh: values stay current without signing in again.

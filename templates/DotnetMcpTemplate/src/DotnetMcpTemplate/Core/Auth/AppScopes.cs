@@ -9,8 +9,8 @@ public static class AppScopes
     /// <summary>Use the MCP tools.</summary>
     public const string McpTools = "mcp:tools";
 
-    /// <summary>Create and change projects.</summary>
-    public const string ProjectsWrite = "projects:write";
+    /// <summary>Read posts (the posts://{id} resource).</summary>
+    public const string PostsRead = "posts:read";
 
-    public static IReadOnlyList<string> All { get; } = [McpTools, ProjectsWrite];
+    public static IReadOnlyList<string> All { get; } = [McpTools, PostsRead];
 }

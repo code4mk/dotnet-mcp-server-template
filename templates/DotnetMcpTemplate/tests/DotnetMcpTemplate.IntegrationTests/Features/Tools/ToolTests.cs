@@ -1,5 +1,4 @@
 using DotnetMcpTemplate.IntegrationTests.TestInfrastructure;
-using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 
 namespace DotnetMcpTemplate.IntegrationTests.Features.Tools;
@@ -10,14 +9,12 @@ public sealed class ToolTests(TestAuthServerFactory factory) : IClassFixture<Tes
     private static string Text(CallToolResult result) => string.Concat(result.Content.OfType<TextContentBlock>().Select(c => c.Text));
 
     [Fact]
-    public async Task Lists_the_sample_tools()
+    public async Task Lists_the_five_sample_tools()
     {
         await using var client = await factory.ConnectAsync(TestAuth.Token("alice"));
-        var names = (await client.ListToolsAsync()).Select(t => t.Name).ToList();
+        var names = (await client.ListToolsAsync()).Select(t => t.Name).Order().ToList();
 
-        Assert.Contains("search", names);
-        Assert.Contains("whoami", names);
-        Assert.Contains("show_projects_dashboard", names);
+        Assert.Equal(["list_posts", "list_users", "search", "show_dashboard", "whoami"], names);
     }
 
     [Fact]
@@ -42,46 +39,50 @@ public sealed class ToolTests(TestAuthServerFactory factory) : IClassFixture<Tes
     }
 
     [Fact]
-    public async Task Business_errors_are_returned_to_the_model()
+    public async Task A_cross_field_rule_is_reported_like_any_other()
     {
         await using var client = await factory.ConnectAsync(TestAuth.Token("alice"));
-        var result = await client.CallToolAsync("get_user", new Dictionary<string, object?> { ["id"] = 999 });
+        var result = await client.CallToolAsync("list_posts", new Dictionary<string, object?>
+        {
+            ["request"] = new { page = 200, pageSize = 50 },
+        });
 
         Assert.True(result.IsError);
-        Assert.Contains("not found", Text(result));
+        Assert.Contains("ownerUserId", Text(result));
     }
 
     [Fact]
-    public async Task Create_project_needs_the_write_scope()
+    public async Task A_tool_backed_by_the_sample_api_returns_a_page()
     {
-        await using var client = await factory.ConnectAsync(TestAuth.Token("alice", scopes: "mcp:tools"));
-        var arguments = new Dictionary<string, object?>
+        await using var client = await factory.ConnectAsync(TestAuth.Token("alice"));
+        var result = await client.CallToolAsync("list_posts", new Dictionary<string, object?>
         {
-            ["request"] = new { name = "Scoped project", priority = "low", durationDays = 10, ownerUserId = 1 },
-        };
-
-        await Assert.ThrowsAnyAsync<McpException>(async () => await client.CallToolAsync("create_project", arguments));
-    }
-
-    [Fact]
-    public async Task Create_project_works_with_the_write_scope()
-    {
-        await using var client = await factory.ConnectAsync(TestAuth.Token("bob", scopes: "mcp:tools projects:write"));
-        var result = await client.CallToolAsync("create_project", new Dictionary<string, object?>
-        {
-            ["request"] = new { name = "Brand new project", priority = "medium", durationDays = 30, ownerUserId = 2 },
+            ["request"] = new { ownerUserId = 1 },
         });
 
         Assert.NotEqual(true, result.IsError);
-        Assert.Contains("Brand new project", Text(result));
+        Assert.Contains("Launch website", Text(result));
     }
 
     [Fact]
-    public async Task Tools_the_user_cannot_call_are_hidden()
+    public async Task A_tool_backed_by_demo_data_needs_no_external_call()
     {
-        await using var client = await factory.ConnectAsync(TestAuth.Token("alice", scopes: "mcp:tools"));
-        var names = (await client.ListToolsAsync()).Select(t => t.Name).ToList();
+        await using var client = await factory.ConnectAsync(TestAuth.Token("alice"));
+        var result = await client.CallToolAsync("show_dashboard");
 
-        Assert.DoesNotContain("create_project", names);
+        Assert.NotEqual(true, result.IsError);
+        Assert.Contains("byOwner", Text(result));
+    }
+
+    [Fact]
+    public async Task Search_needs_no_scope_and_its_hits_point_at_demo_resources()
+    {
+        // "Public" here means no scope policy, not no sign-in: the MCP endpoint requires an authenticated
+        // user either way. This token carries the bare mcp:tools scope and nothing else.
+        await using var client = await factory.ConnectAsync(TestAuth.Token("alice", "mcp:tools"));
+        var result = await client.CallToolAsync("search", new Dictionary<string, object?> { ["query"] = "cache" });
+
+        Assert.NotEqual(true, result.IsError);
+        Assert.Contains("demo://", Text(result));
     }
 }

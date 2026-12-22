@@ -13,7 +13,11 @@ internal sealed class FakeSampleApiClient : ISampleApiClient
     private readonly List<SamplePost> _posts =
     [
         new(1, 1, "Launch website", "Build and launch the new website."),
-        new(2, 2, "Data migration", "Move customer data."),
+        new(2, 1, "Mobile app", "First version of the mobile app."),
+        new(3, 1, "Billing rewrite", "Replace the invoicing service."),
+        new(4, 2, "Data migration", "Move customer data."),
+        new(5, 2, "Edge cache", "Cache public reads at the edge."),
+        new(6, 3, "Design tokens", "One source of truth for colour and type."),
     ];
 
     public Task<IReadOnlyList<SampleUser>> GetUsersAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<SampleUser>>(_users);
@@ -25,13 +29,8 @@ internal sealed class FakeSampleApiClient : ISampleApiClient
 
     public Task<SamplePost?> GetPostAsync(int id, CancellationToken cancellationToken) => Task.FromResult(_posts.FirstOrDefault(p => p.Id == id));
 
-    public Task<SamplePost> CreatePostAsync(SampleCreatePost post, CancellationToken cancellationToken)
-    {
-        lock (_posts)
-        {
-            var created = new SamplePost(_posts.Max(p => p.Id) + 1, post.UserId, post.Title, post.Body);
-            _posts.Add(created);
-            return Task.FromResult(created);
-        }
-    }
+    // Nothing in the tool surface writes any more, so this is only reached if a test drives it directly.
+    // It no longer needs the lock the mutating create_project tool required.
+    public Task<SamplePost> CreatePostAsync(SampleCreatePost post, CancellationToken cancellationToken) =>
+        Task.FromResult(new SamplePost(_posts.Max(p => p.Id) + 1, post.UserId, post.Title, post.Body));
 }

@@ -1,21 +1,26 @@
-using DotnetMcpTemplate.Integrations.SampleApi;
 using DotnetMcpTemplate.Models.Responses;
+using DotnetMcpTemplate.Services.Demo;
 
 namespace DotnetMcpTemplate.Services;
 
-/// <summary>Public search across projects (titles and descriptions). Results point to readable resources.</summary>
-internal sealed class SearchService(ISampleApiClient api) : ISearchService
+/// <summary>
+/// Public search across the demo workspace. Results point at <c>demo://{id}</c>, which
+/// <c>DemoResources</c> serves anonymously — the same audience that can run the search.
+/// </summary>
+internal sealed class SearchService(DemoData demo) : ISearchService
 {
-    public async Task<IReadOnlyList<SearchResultDto>> SearchAsync(string query, int limit, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<SearchResultDto>> SearchAsync(string query, int limit, CancellationToken cancellationToken)
     {
         var term = query.Trim();
-        var posts = await api.GetPostsAsync(null, cancellationToken);
 
-        return posts
-            .Where(p => p.Title.Contains(term, StringComparison.OrdinalIgnoreCase) || p.Body.Contains(term, StringComparison.OrdinalIgnoreCase))
+        IReadOnlyList<SearchResultDto> hits = demo.Items
+            .Where(item => item.Title.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || item.Summary.Contains(term, StringComparison.OrdinalIgnoreCase))
             .Take(limit)
-            .Select(p => new SearchResultDto("project", p.Title, Snippet(p.Body), $"projects://{p.Id}"))
+            .Select(item => new SearchResultDto("item", item.Title, Snippet(item.Summary), $"demo://{item.Id}"))
             .ToList();
+
+        return Task.FromResult(hits);
     }
 
     private static string Snippet(string text)

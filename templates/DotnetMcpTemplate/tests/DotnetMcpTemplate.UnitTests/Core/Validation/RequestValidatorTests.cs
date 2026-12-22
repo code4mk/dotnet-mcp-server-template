@@ -13,7 +13,7 @@ public sealed class RequestValidatorTests
     // Stand-ins for tool methods.
     private static void Search([Required, StringLength(100, MinimumLength = 2)] string query, [Range(1, 20)] int limit = 5, CancellationToken cancellationToken = default) { }
 
-    private static void Create(CreateProjectRequest request) { }
+    private static void ListPosts(ListPostsRequest request) { }
 
     private static IReadOnlyList<ValidationError> Validate(string method, string json) =>
         RequestValidator.Validate(
@@ -53,16 +53,29 @@ public sealed class RequestValidatorTests
     [Fact]
     public void Request_object_properties_use_json_paths()
     {
-        var errors = Validate(nameof(Create), """{"request":{"name":"ab","priority":"urgent","durationDays":10,"ownerUserId":1}}""");
-        Assert.Contains(errors, e => e.Path == "request.name");
-        Assert.Contains(errors, e => e.Path == "request.priority");
+        var errors = Validate(nameof(ListPosts), """{"request":{"ownerUserId":99,"page":0,"pageSize":10}}""");
+        Assert.Contains(errors, e => e.Path == "request.ownerUserId");
+        Assert.Contains(errors, e => e.Path == "request.page");
     }
 
     [Fact]
     public void Cross_field_rules_run_when_fields_are_valid()
     {
-        var error = Assert.Single(Validate(nameof(Create), """{"request":{"name":"Big launch","priority":"high","durationDays":120,"ownerUserId":1}}"""));
-        Assert.Equal("request.durationDays", error.Path);
+        // Page and pageSize are each in range, so every attribute passes and IValidatableObject gets to run.
+        // That ordering is the point: a cross-field rule may assume the single-field ones already hold.
+        var error = Assert.Single(Validate(nameof(ListPosts), """{"request":{"ownerUserId":null,"page":200,"pageSize":50}}"""));
+        Assert.Equal("request.page", error.Path);
+        Assert.Contains("ownerUserId", error.Message);
+    }
+
+    [Fact]
+    public void Cross_field_rules_do_not_run_while_a_field_is_invalid()
+    {
+        // pageSize is out of range AND the pair would trip the deep-paging rule. Only the attribute failure
+        // is reported: reporting a rule derived from a value already known to be wrong misleads the model.
+        var errors = Validate(nameof(ListPosts), """{"request":{"ownerUserId":null,"page":200,"pageSize":500}}""");
+
+        Assert.Equal("request.pageSize", Assert.Single(errors).Path);
     }
 
     [Fact]

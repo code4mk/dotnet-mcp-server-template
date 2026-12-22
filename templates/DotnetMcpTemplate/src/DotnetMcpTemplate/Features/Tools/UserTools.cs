@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
 using DotnetMcpTemplate.Models.Requests;
 using DotnetMcpTemplate.Models.Responses;
 using DotnetMcpTemplate.Services;
@@ -14,16 +13,10 @@ namespace DotnetMcpTemplate.Features.Tools;
 [Authorize]
 public sealed class UserTools(IUserService users)
 {
-    [McpServerTool(Name = "get_user", Title = "Get user", ReadOnly = true, Destructive = false, Idempotent = true)]
-    [Description("Gets one user by id.")]
-    public Task<UserDto> GetUser(
-        [Range(1, int.MaxValue), Description("The user's id.")] int id,
-        CancellationToken cancellationToken) =>
-        users.GetAsync(id, cancellationToken);
-
-    [McpServerTool(Name = "search_users", Title = "Search users", ReadOnly = true, Destructive = false, Idempotent = true, UseStructuredContent = true)]
+    /// <summary>MCP App: clients that support MCP Apps render the users entry with this tool's result.</summary>
+    [McpServerTool(Name = "list_users", Title = "List users", ReadOnly = true, Destructive = false, Idempotent = true, UseStructuredContent = true)]
     [McpAppUi(ResourceUri = "ui://mcp-app/users")]
-    [Description("Finds users by name, username or email, one page at a time.")]
-    public Task<PagedResult<UserDto>> SearchUsers(SearchUsersRequest request, CancellationToken cancellationToken) =>
-        users.SearchAsync(request, cancellationToken);
+    [Description("Lists users, optionally filtered by name, username or email, one page at a time.")]
+    public Task<PagedResult<UserDto>> ListUsers(ListUsersRequest request, CancellationToken cancellationToken) =>
+        users.ListAsync(request, cancellationToken);
 }

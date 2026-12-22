@@ -74,7 +74,7 @@ public sealed partial class OidcProxyFlowTests(McpServerFactory factory) : IClas
             ["state"] = "client-state",
             ["code_challenge"] = AuthCrypto.PkceChallenge(verifier),
             ["code_challenge_method"] = "S256",
-            ["scope"] = "mcp:tools projects:write",
+            ["scope"] = "mcp:tools posts:read",
             ["resource"] = "http://localhost/mcp",
         });
         var consentPage = await (await browser.GetAsync(authorizeUrl)).Content.ReadAsStringAsync();
@@ -114,7 +114,7 @@ public sealed partial class OidcProxyFlowTests(McpServerFactory factory) : IClas
             ["code_verifier"] = verifier,
         });
         var accessToken = tokens.GetProperty("access_token").GetString()!;
-        Assert.Equal("mcp:tools projects:write", tokens.GetProperty("scope").GetString());
+        Assert.Equal("mcp:tools posts:read", tokens.GetProperty("scope").GetString());
 
         // 6. Call MCP with the server token: identity = ID token + userinfo
         await using var mcp = await factory.ConnectAsync(accessToken);
@@ -129,7 +129,7 @@ public sealed partial class OidcProxyFlowTests(McpServerFactory factory) : IClas
         var refreshed = await Token(browser, Refresh(refreshToken, clientId));
         var newRefreshToken = refreshed.GetProperty("refresh_token").GetString()!;
         Assert.NotEqual(refreshToken, newRefreshToken);
-        Assert.Equal("mcp:tools projects:write", refreshed.GetProperty("scope").GetString());
+        Assert.Equal("mcp:tools posts:read", refreshed.GetProperty("scope").GetString());
 
         await using (var refreshedMcp = await factory.ConnectAsync(refreshed.GetProperty("access_token").GetString()))
         {

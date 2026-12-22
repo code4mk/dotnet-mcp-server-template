@@ -16,7 +16,10 @@ internal sealed class FakeSampleApiClient : ISampleApiClient
     [
         new(1, 1, "Launch website", "Build and launch the new website."),
         new(2, 1, "Mobile app", "First version of the mobile app."),
-        new(3, 2, "Data migration", "Move customer data to the new platform."),
+        new(3, 1, "Billing rewrite", "Replace the invoicing service."),
+        new(4, 2, "Data migration", "Move customer data to the new platform."),
+        new(5, 2, "Edge cache", "Cache public reads at the edge."),
+        new(6, 3, "Design tokens", "One source of truth for colour and type."),
     ];
 
     public Task<IReadOnlyList<SampleUser>> GetUsersAsync(CancellationToken cancellationToken) =>

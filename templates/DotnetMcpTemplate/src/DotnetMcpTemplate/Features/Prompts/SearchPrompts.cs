@@ -11,12 +11,12 @@ namespace DotnetMcpTemplate.Features.Prompts;
 public sealed class SearchPrompts
 {
     [McpServerPrompt(Name = "search_help", Title = "Help me search")]
-    [Description("Guides the assistant to search projects well and read the most relevant results.")]
+    [Description("Guides the assistant to search the demo workspace well and read the most relevant results.")]
     public static ChatMessage SearchHelp(
         [StringLength(100), Description("What you're looking for (optional).")] string? topic = null) =>
         new(ChatRole.User, $"""
-            Help me find projects{(string.IsNullOrWhiteSpace(topic) ? string.Empty : $" about \"{topic}\"")}.
-            Use the `search` tool with 2-3 different short queries, then read the most relevant `projects://` resources
+            Help me find work items{(string.IsNullOrWhiteSpace(topic) ? string.Empty : $" about \"{topic}\"")}.
+            Use the `search` tool with 2-3 different short queries, then read the most relevant `demo://` resources
             and give me a short list: title, one-line summary and why it matches.
             """);
 }

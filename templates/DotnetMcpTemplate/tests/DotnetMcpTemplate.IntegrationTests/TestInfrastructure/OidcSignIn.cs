@@ -59,7 +59,7 @@ public static partial class OidcSignIn
             ["redirect_uri"] = RedirectUri,
             ["code_challenge"] = AuthCrypto.PkceChallenge(verifier),
             ["code_challenge_method"] = "S256",
-            ["scope"] = "mcp:tools projects:write",
+            ["scope"] = "mcp:tools posts:read",
         }))).Content.ReadAsStringAsync();
 
         var consent = await browser.PostAsync("/oauth/consent", new FormUrlEncodedContent(new Dictionary<string, string>
