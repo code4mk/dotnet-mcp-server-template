@@ -70,7 +70,12 @@ The store holds client registrations, sessions (user claims, encrypted IdP token
 ## Authorization
 
 - `[Authorize]`: any signed-in user. `[AllowAnonymous]`: no scope needed; items a user can't call are hidden from lists.
-- Policies in `Core/Auth/Policies.cs`: `Policies.PostsRead` (scope), applied to the `posts://{id}` resource. Add your own there.
+- Policies in `Core/Auth/Policies.cs`: `Policies.PostsRead` (scope). Add your own there.
+- Scope the feature, not the file. `posts:read` guards everything that returns post content: the
+  `posts://{id}` resource, the `list_posts` tool and the `post_status_report` prompt. Gating one and leaving
+  the others open protects nothing, because all three hand back the same fields.
+- A tool that renders an MCP App is scoped like any other. `list_posts` carries `[McpAppUi]` and a policy;
+  a caller without the scope does not see it in `tools/list` and cannot call it, so the view never opens.
 - Scopes are read from `scope` and `scp` in any format, so policies work with every IdP.
 
 ## Scopes

@@ -10,6 +10,10 @@ import "../types.js";
  * survive — empty, slow, failing, opened on its own — which are the ones nobody remembers to design.
  *
  * Fixtures are committed source: never put a real token or real customer data in one.
+ *
+ * The argument shapes here must match the real tools exactly. list_posts and list_users bind a record
+ * parameter named `request`, so their arguments are nested; search takes its parameters at the top level.
+ * A fixture that agrees with a mistake in the view hides that mistake until the first real call.
  */
 export default defineMocks({
   // The default for any entry without its own mocks.ts; each tool directory overrides it.
@@ -19,11 +23,11 @@ export default defineMocks({
 
   tools: {
     show_dashboard: { structuredContent: dashboard() },
-    list_posts: (args) => ({
-      structuredContent: page(postsOf(args.ownerUserId), args.page ?? 1, args.pageSize ?? 10),
+    list_posts: ({ request }) => ({
+      structuredContent: page(postsOf(request?.ownerUserId), request?.page ?? 1, request?.pageSize ?? 10),
     }),
-    list_users: (args) => ({
-      structuredContent: page(usersMatching(args.query ?? ""), args.page ?? 1, args.pageSize ?? 10),
+    list_users: ({ request }) => ({
+      structuredContent: page(usersMatching(request?.query ?? ""), request?.page ?? 1, request?.pageSize ?? 10),
     }),
     search: (args) => ({
       structuredContent: { query: args.query, results: [...hitsFor(args.query, args.limit ?? 5)] },

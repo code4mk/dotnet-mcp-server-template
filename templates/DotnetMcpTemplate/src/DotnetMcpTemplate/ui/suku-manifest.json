@@ -10,11 +10,11 @@
       "resourceUri": "ui://mcp-app/dashboard",
       "assets": [
         {
-          "path": "apps/dashboard/assets/index-Cx2tA0_N.js",
+          "path": "apps/dashboard/assets/index-Dt0AiLV3.js",
           "type": "script"
         },
         {
-          "path": "apps/dashboard/assets/index-BU5KHS8M.css",
+          "path": "apps/dashboard/assets/index-DJy-nqLO.css",
           "type": "style"
         }
       ]
@@ -25,11 +25,11 @@
       "resourceUri": "ui://mcp-app/posts",
       "assets": [
         {
-          "path": "apps/posts/assets/index-druQSmSP.js",
+          "path": "apps/posts/assets/index-ngUXSQST.js",
           "type": "script"
         },
         {
-          "path": "apps/posts/assets/index-BU5KHS8M.css",
+          "path": "apps/posts/assets/index-DJy-nqLO.css",
           "type": "style"
         }
       ]
@@ -40,11 +40,11 @@
       "resourceUri": "ui://mcp-app/search",
       "assets": [
         {
-          "path": "apps/search/assets/index-CNf-IRKF.js",
+          "path": "apps/search/assets/index-BbTHRmGM.js",
           "type": "script"
         },
         {
-          "path": "apps/search/assets/index-BU5KHS8M.css",
+          "path": "apps/search/assets/index-DJy-nqLO.css",
           "type": "style"
         }
       ]
@@ -55,11 +55,11 @@
       "resourceUri": "ui://mcp-app/users",
       "assets": [
         {
-          "path": "apps/users/assets/index-DljP6ebb.js",
+          "path": "apps/users/assets/index-CBnFiMIZ.js",
           "type": "script"
         },
         {
-          "path": "apps/users/assets/index-BU5KHS8M.css",
+          "path": "apps/users/assets/index-DJy-nqLO.css",
           "type": "style"
         }
       ]

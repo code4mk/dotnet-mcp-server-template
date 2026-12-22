@@ -9,17 +9,20 @@ untouched. Update any client that calls the sample tools by name.
 ### Changed
 
 - **Seven tools become five**: `whoami`, `list_users`, `list_posts`, `show_dashboard` and `search`. Four of
-  them open an MCP App. `search_users` is now `list_users` and its `query` is optional — omit it to list
-  everyone — and `show_projects_dashboard` is now `show_dashboard`.
+  them open an MCP App, and `list_posts` needs the `posts:read` scope. `search_users` is now `list_users`
+  and its `query` is optional — omit it to list everyone — and `show_projects_dashboard` is now
+  `show_dashboard`.
 - **Two tools read an in-memory workspace instead of the sample API.** `show_dashboard` and `search` answer
   from `Services/Demo/DemoData.cs`, while `list_users` and `list_posts` still call JSONPlaceholder over HTTP.
   The contrast is the point: a tool that has to deal with a network call and one that does not are different
   to write and different to test, and a template that shows only one leaves the other to be imagined.
 - **`search` hits point at `demo://{id}`**, a new public resource, instead of at project URIs. A hit the
   caller cannot read is worse than no hit, and `search` needs no scope, so neither does the resource behind it.
-- **The `projects:write` scope is now `posts:read`** (`AppScopes.ProjectsWrite` -> `PostsRead`), and it guards
-  the `posts://{id}` resource rather than a tool. Gating a read behind a write-named scope made no sense in a
-  template meant to be read, and with `create_project` gone there was no writer left to name it after.
+- **The `projects:write` scope is now `posts:read`** (`AppScopes.ProjectsWrite` -> `PostsRead`). Gating a read
+  behind a write-named scope made no sense in a template meant to be read, and with `create_project` gone
+  there was no writer left to name it after. It guards everything that returns post content: the
+  `posts://{id}` resource, the `list_posts` tool and the `post_status_report` prompt. `list_posts` renders an
+  MCP App, which makes it the template's example that carrying a UI does not exempt a tool from a scope.
 - **`projects://{id}` is now `posts://{id}`** and **`project_status_report` is now `post_status_report`**.
 - **The UI entries are `dashboard`, `posts`, `users` and `search`** — `ui://mcp-app/<entry>` — replacing
   `projects`, `users` and `search`.

@@ -14,7 +14,9 @@ import { Empty, Failed, Frame, List, Loading, Pending, meta, row } from "@/compo
 export function Posts(): ReactNode {
   const invocation = useToolInvocation();
   const first = invocation?.result?.structuredContent as PagedResult<PostDto> | undefined;
-  const ownerUserId = useToolInput()?.["ownerUserId"] as number | undefined;
+  // list_posts binds a record parameter named `request`, so both the input it was opened with and the
+  // arguments of any follow-up call live one level down. See the note in types.ts.
+  const ownerUserId = (useToolInput()?.["request"] as { ownerUserId?: number } | undefined)?.ownerUserId;
   const posts = useMcpTool("list_posts");
   const canOpenLinks = useHasHostCapability("openLinks");
 
@@ -22,7 +24,9 @@ export function Posts(): ReactNode {
   if (!shown) return <Pending source="list_posts" />;
 
   const turn = (page: number): void =>
-    void posts.call({ ...(ownerUserId === undefined ? {} : { ownerUserId }), page, pageSize: shown.pageSize });
+    void posts.call({
+      request: { ...(ownerUserId === undefined ? {} : { ownerUserId }), page, pageSize: shown.pageSize },
+    });
 
   return (
     <Frame

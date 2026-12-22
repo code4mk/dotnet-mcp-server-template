@@ -45,15 +45,18 @@ export const POSTS: readonly PostDto[] = [
 
 /** Mirrors Services/Demo/DemoData.cs. The demo workspace has no external dependency on either side. */
 export const ITEMS = [
-  { id: 1, ownerUserId: 1, ownerName: "Ren Okafor", title: "Billing rewrite", summary: "Replace the invoicing service and migrate open balances.", status: "active" },
-  { id: 2, ownerUserId: 1, ownerName: "Ren Okafor", title: "Search relevance", summary: "Tune ranking so recent documents score higher.", status: "active" },
+  { id: 1, ownerUserId: 1, ownerName: "Ren Okafor", title: "Billing rewrite", summary: "Replace the invoicing service and migrate open balances.", status: "done" },
+  { id: 2, ownerUserId: 1, ownerName: "Ren Okafor", title: "Search relevance", summary: "Tune ranking so recent documents score higher.", status: "paused" },
   { id: 3, ownerUserId: 1, ownerName: "Ren Okafor", title: "Audit log retention", summary: "Keep two years of audit entries in cold storage.", status: "done" },
-  { id: 4, ownerUserId: 2, ownerName: "Kai Lindgren", title: "Edge cache", summary: "Cache public reads at the edge and measure the hit rate.", status: "active" },
-  { id: 5, ownerUserId: 2, ownerName: "Kai Lindgren", title: "Onboarding flow", summary: "Cut the sign-up steps from nine to four.", status: "paused" },
-  { id: 6, ownerUserId: 3, ownerName: "Wren Castellan", title: "Mobile offline mode", summary: "Queue writes locally and reconcile on reconnect.", status: "active" },
-  { id: 7, ownerUserId: 3, ownerName: "Wren Castellan", title: "Design tokens", summary: "One source of truth for colour, spacing and type.", status: "done" },
-  { id: 8, ownerUserId: 4, ownerName: "Ira Halvorsen", title: "Incident runbooks", summary: "Write runbooks for the five most frequent alerts.", status: "paused" },
-  { id: 9, ownerUserId: 5, ownerName: "Noor Abadi", title: "Data export", summary: "Let an account export everything it owns as JSON.", status: "active" },
+  { id: 4, ownerUserId: 3, ownerName: "Wren Castellan", title: "Edge cache", summary: "Cache public reads at the edge and measure the hit rate.", status: "active" },
+  { id: 5, ownerUserId: 3, ownerName: "Wren Castellan", title: "Design tokens", summary: "One source of truth for colour, spacing and type.", status: "done" },
+  { id: 6, ownerUserId: 2, ownerName: "Kai Lindgren", title: "Onboarding flow", summary: "Cut the sign-up steps from nine to four.", status: "done" },
+  { id: 7, ownerUserId: 2, ownerName: "Kai Lindgren", title: "Incident runbooks", summary: "Write runbooks for the five most frequent alerts.", status: "paused" },
+  { id: 8, ownerUserId: 5, ownerName: "Noor Abadi", title: "Data export", summary: "Let an account export everything it owns as JSON.", status: "done" },
+  { id: 9, ownerUserId: 5, ownerName: "Noor Abadi", title: "Mobile offline mode", summary: "Queue writes locally and reconcile on reconnect.", status: "active" },
+  { id: 10, ownerUserId: 5, ownerName: "Noor Abadi", title: "Partner single sign-on", summary: "SAML for the three largest partners.", status: "done" },
+  { id: 11, ownerUserId: 5, ownerName: "Noor Abadi", title: "Usage metering", summary: "Count billable events per account, hourly.", status: "active" },
+  { id: 12, ownerUserId: 4, ownerName: "Ira Halvorsen", title: "Cold storage archive", summary: "Move anything older than two years off hot disks.", status: "paused" },
 ] as const;
 
 export function page<T>(all: readonly T[], pageNumber = 1, pageSize = 10): PagedResult<T> {
@@ -85,8 +88,12 @@ export function dashboard(): DashboardSummary {
     statuses.set(item.status, { status: item.status, items: (current?.items ?? 0) + 1 });
   }
 
-  const byOwner = [...owners.values()].sort((a, b) => b.items - a.items);
-  const byStatus = [...statuses.values()].sort((a, b) => b.items - a.items);
+  // Tie-breaks included on purpose: DashboardService.cs breaks ties by owner id and by ordinal status
+  // name, and a mock that ordered ties differently would make the dev run disagree with the server.
+  const byOwner = [...owners.values()].sort((a, b) => b.items - a.items || a.ownerUserId - b.ownerUserId);
+  const byStatus = [...statuses.values()].sort(
+    (a, b) => b.items - a.items || (a.status < b.status ? -1 : a.status > b.status ? 1 : 0),
+  );
   return { totalItems: ITEMS.length, owners: byOwner.length, byOwner, byStatus };
 }
 

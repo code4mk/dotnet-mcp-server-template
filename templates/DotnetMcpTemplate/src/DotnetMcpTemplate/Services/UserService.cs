@@ -17,7 +17,10 @@ internal sealed class UserService(ISampleApiClient api) : IUserService
 
     public async Task<PagedResult<UserDto>> ListAsync(ListUsersRequest request, CancellationToken cancellationToken)
     {
-        var query = request.Query.Trim();
+        // Query is declared non-nullable, but nullable reference types are a compile-time fiction: a client
+        // is free to send {"query": null} and the deserialiser will put a null here. [StringLength] accepts
+        // null (it only measures strings that exist), so nothing upstream catches it. Treat null as "no filter".
+        var query = request.Query?.Trim() ?? string.Empty;
         var matches = (await api.GetUsersAsync(cancellationToken))
             .Where(u => query.Length == 0 || Contains(u.Name, query) || Contains(u.Username, query) || Contains(u.Email, query))
             .OrderBy(u => u.Name, StringComparer.OrdinalIgnoreCase)

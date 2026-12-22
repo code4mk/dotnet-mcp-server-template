@@ -15,9 +15,9 @@ public sealed class ServerResources(McpSettings settings)
     public string GetServerInfo() => $"""
         # {settings.ServerName} {AppVersion.Current}
 
-        - Tools: `search` (public), `whoami`, `list_users`, `list_posts`, `show_dashboard`.
+        - Tools: `search` (public), `whoami`, `list_users`, `show_dashboard`, `list_posts` (needs `posts:read`).
         - Resources: `users://{"{id}"}`, `posts://{"{id}"}` (needs `posts:read`), `demo://{"{id}"}` (public),
           `ui://mcp-app/users`, `ui://mcp-app/posts`, `ui://mcp-app/dashboard`, `ui://mcp-app/search`.
-        - Prompts: `search_help`, `summarize_user`, `post_status_report`.
+        - Prompts: `search_help`, `summarize_user`, `post_status_report` (needs `posts:read`).
         """;
 }

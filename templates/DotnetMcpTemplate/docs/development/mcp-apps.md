@@ -49,7 +49,17 @@ server's responses are typed once in `src/contract.ts` (mirroring `Models/Respon
 2. Declare the tool in `src/types.ts`, in both the `SukuToolMap` and the `AssertToolsTyped` union, and add
    its fixture to `src/mocks/index.ts`. A tool missing from the union still compiles; it just stops being
    type-checked, which is the one failure that file exists to prevent.
-3. Put `[McpAppUi(ResourceUri = "ui://<app>/<entry>")]` on the tool that opens it.
+
+   **The `input` type mirrors the C# method signature, request record included.** MCP names every argument
+   after the parameter it binds to, so `ListPosts(ListPostsRequest request, ...)` is called with
+   `{ request: { ownerUserId, page, pageSize } }`, while `Search(string query, int limit)` takes `query` and
+   `limit` at the top level. Nothing checks `types.ts` against the C#: declare a wrapped tool flat and it
+   type-checks, renders correctly in `pnpm dev` against the fixtures, and then fails against the real server
+   with `request is required`. If you change a fixture to match a view, check the C# signature first — a
+   fixture that agrees with the mistake hides it.
+3. Put `[McpAppUi(ResourceUri = "ui://<app>/<entry>")]` on the tool that opens it. Carrying a UI does not
+   change authorization: scope the tool exactly as you would any other, as `list_posts` does with
+   `[Authorize(Policy = Policies.PostsRead)]`.
 4. `pnpm build`, and commit `src/DotnetMcpTemplate/ui/` with your change.
 
 The resource itself needs no C# change: it comes from the manifest.

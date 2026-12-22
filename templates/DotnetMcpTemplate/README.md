@@ -122,7 +122,7 @@ UI toolchain to change a view.
 | Entry | Opened by | What it shows |
 | --- | --- | --- |
 | `dashboard` | `show_dashboard` | The demo workspace by owner and status |
-| `posts` | `list_posts` | A page of posts, paging through the same tool |
+| `posts` | `list_posts` | A page of posts, paging through the same tool (needs `posts:read`) |
 | `users` | `list_users` | A page of users, paging through the same tool |
 | `search` | `search` | Hits, each naming a resource the host can read |
 
@@ -158,7 +158,7 @@ cd mcp-app && pnpm build
 
 In development the server reads the build straight from `src/DotnetMcpTemplate/ui/`, so a rebuilt entry is
 served on the next `resources/read` without a restart. Open a view from an MCP client that supports MCP Apps by
-asking it to run the tool (e.g. "show the projects dashboard").
+asking it to run the tool (e.g. "show the dashboard").
 
 ### Build
 
@@ -181,6 +181,10 @@ as well.
 2. Declare the tool in `src/types.ts` — in the `SukuToolMap` **and** in the `AssertToolsTyped` union below
    it, which is not optional: a tool left out of the union is silently unchecked rather than an error. Add
    its fixture to `src/mocks/index.ts` and type its response in `src/contract.ts`.
+   The `input` type mirrors the **C# method signature**, request record included: `ListPosts(ListPostsRequest
+   request, ...)` is called with `{ request: { ... } }`, while `Search(string query, int limit)` takes its
+   parameters flat. Nothing cross-checks the two languages, so a flat declaration of a wrapped tool
+   type-checks, works against the fixtures, and fails on the real server with `request is required`.
 3. Put `[McpAppUi(ResourceUri = "ui://mcp-app/<entry>")]` and `UseStructuredContent = true` on
    the tool that opens it. The resource itself needs no C# change: it comes from the manifest.
 4. `pnpm build` and commit the output.

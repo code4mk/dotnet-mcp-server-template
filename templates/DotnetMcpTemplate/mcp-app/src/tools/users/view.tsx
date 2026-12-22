@@ -13,13 +13,15 @@ import { Avatar, Empty, Failed, Frame, List, Loading, Pending, meta, row } from 
 export function Users(): ReactNode {
   const invocation = useToolInvocation();
   const first = invocation?.result?.structuredContent as PagedResult<UserDto> | undefined;
-  const query = String(useToolInput()?.["query"] ?? "");
+  // list_users binds a record parameter named `request`; see the note in types.ts.
+  const query = String((useToolInput()?.["request"] as { query?: string } | undefined)?.query ?? "");
   const users = useMcpTool("list_users");
 
   const shown = users.structured ?? first;
   if (!shown) return <Pending source="list_users" />;
 
-  const turn = (page: number): void => void users.call({ query, page, pageSize: shown.pageSize });
+  const turn = (page: number): void =>
+    void users.call({ request: { query, page, pageSize: shown.pageSize } });
 
   return (
     <Frame
