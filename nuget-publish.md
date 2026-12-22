@@ -14,7 +14,7 @@ dotnet-mcp-server-template/
 ├── TemplatePack.csproj           packs the template into a NuGet package
 ├── assets/                       README screenshots (loaded from GitHub, not packed)
 ├── .github/workflows/
-│   ├── template-ci.yml           creates a sample project, builds, tests, packs; checks UI bundles (push, PR)
+│   ├── template-ci.yml           creates a sample project, builds, tests, packs; checks the UI build (push, PR)
 │   └── publish.yml               publishes to nuget.org (version tags or manual run)
 └── templates/
     └── DotnetMcpTemplate/        the template itself (everything a new project gets)

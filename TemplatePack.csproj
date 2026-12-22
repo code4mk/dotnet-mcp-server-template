@@ -4,7 +4,7 @@
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>Code4mk.McpServer.Template</PackageId>
-    <PackageVersion>1.0.0</PackageVersion>
+    <PackageVersion>2.0.0</PackageVersion>
     <Title>Code4mk MCP Server</Title>
     <Authors>Code4mk</Authors>
     <Description>Production-ready Model Context Protocol (MCP) server for ASP.NET Core (.NET 10, official C# SDK 2.0): tools, resources and prompts; OAuth for any OIDC identity provider (Entra ID, Google, Auth0, Okta, Keycloak) with consent; MCP Apps UI (React + Tailwind); typed API clients; validation; tests; Docker; docs.</Description>
@@ -27,7 +27,7 @@
     <!-- NoDefaultExcludes packs dotfiles (.github, .gitignore, ...) but pack ignores .gitignore: exclude local-only
          files here. Never ship .env: it holds real credentials. .env.example is added back explicitly. -->
     <Content Include="templates/**/*"
-             Exclude="templates/**/bin/**;templates/**/obj/**;templates/**/.vs/**;templates/**/.idea/**;templates/**/TestResults/**;templates/**/node_modules/**;templates/**/ui/dist/**;templates/**/.env;templates/**/.env.*;templates/**/.data/**;templates/**/*.user;templates/**/.DS_Store;templates/**/Thumbs.db" />
+             Exclude="templates/**/bin/**;templates/**/obj/**;templates/**/.vs/**;templates/**/.idea/**;templates/**/TestResults/**;templates/**/node_modules/**;templates/**/mcp-app/dist/**;templates/**/.env;templates/**/.env.*;templates/**/.data/**;templates/**/*.user;templates/**/.DS_Store;templates/**/Thumbs.db" />
     <Content Include="templates/**/.env.example" />
     <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
