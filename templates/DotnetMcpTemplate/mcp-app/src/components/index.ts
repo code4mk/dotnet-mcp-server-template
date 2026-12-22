@@ -17,4 +17,4 @@ export { Pill } from "./Pill.jsx";
 export { Progress } from "./Progress.jsx";
 export { Section } from "./Section.jsx";
 export { Stat } from "./Stat.jsx";
-export { Empty, Failed, Loading } from "./States.jsx";
+export { Empty, Failed, Loading, Pending } from "./States.jsx";

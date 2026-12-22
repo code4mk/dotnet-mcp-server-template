@@ -2,7 +2,7 @@ import { useHasHostCapability, useToolInvocation } from "@code4mk-dev/mcp-suku-r
 import type { ReactNode } from "react";
 
 import type { SearchResults } from "@/contract.js";
-import { Empty, Frame, List, Pill, meta, row } from "@/components";
+import { Empty, Frame, List, Pending, Pill, meta, row } from "@/components";
 
 /** Opened by search, which already returned the hits. Each one names a resource the host can read. */
 export function Search(): ReactNode {
@@ -10,7 +10,7 @@ export function Search(): ReactNode {
   const found = invocation?.result?.structuredContent as SearchResults | undefined;
   const canOpenLinks = useHasHostCapability("openLinks");
 
-  if (!found) return <Empty>Open this from the search tool.</Empty>;
+  if (!found) return <Pending source="search" />;
   if (found.results.length === 0) return <Empty>Nothing matches “{found.query}”.</Empty>;
 
   return (

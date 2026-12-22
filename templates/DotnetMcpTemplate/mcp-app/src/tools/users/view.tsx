@@ -2,7 +2,7 @@ import { useMcpTool, useToolInput, useToolInvocation } from "@code4mk-dev/mcp-su
 import type { ReactNode } from "react";
 
 import type { PagedResult, UserDto } from "@/contract.js";
-import { Avatar, Empty, Failed, Frame, List, Loading, meta, row } from "@/components";
+import { Avatar, Empty, Failed, Frame, List, Loading, Pending, meta, row } from "@/components";
 
 /**
  * Opened by search_users, and pages through the rest itself.
@@ -17,7 +17,7 @@ export function Users(): ReactNode {
   const users = useMcpTool("search_users");
 
   const shown = users.structured ?? first;
-  if (!shown) return <Empty>Open this from the user search tool.</Empty>;
+  if (!shown) return <Pending source="search_users" />;
 
   const turn = (page: number): void => void users.call({ query, page, pageSize: shown.pageSize });
 

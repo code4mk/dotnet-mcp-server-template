@@ -2,7 +2,7 @@ import { useMcpTool, useToolInvocation } from "@code4mk-dev/mcp-suku-react";
 import { useState, type ReactNode } from "react";
 
 import type { ProjectsSummary } from "@/contract.js";
-import { Avatar, Empty, Failed, Frame, List, Loading, Pill, Progress, Section, Stat, row } from "@/components";
+import { Avatar, Empty, Failed, Frame, List, Loading, Pending, Pill, Progress, Section, Stat, row } from "@/components";
 
 const TONE: Record<string, "good" | "warn" | "neutral"> = {
   active: "good",
@@ -22,7 +22,7 @@ export function Projects(): ReactNode {
   const [owner, setOwner] = useState<number | null>(null);
   const projects = useMcpTool("list_projects");
 
-  if (!summary) return <Empty>Open this from the projects dashboard tool.</Empty>;
+  if (!summary) return <Pending source="show_projects_dashboard" />;
   if (summary.totalProjects === 0) return <Empty>No projects yet.</Empty>;
 
   const most = Math.max(...summary.byOwner.map((entry) => entry.projects));

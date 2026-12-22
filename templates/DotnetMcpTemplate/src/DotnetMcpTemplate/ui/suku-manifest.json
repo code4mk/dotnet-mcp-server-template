@@ -10,7 +10,7 @@
       "resourceUri": "ui://mcp-app/projects",
       "assets": [
         {
-          "path": "apps/projects/assets/index-Q0l3Mg5N.js",
+          "path": "apps/projects/assets/index-BQlcNhKh.js",
           "type": "script"
         },
         {
@@ -25,7 +25,7 @@
       "resourceUri": "ui://mcp-app/search",
       "assets": [
         {
-          "path": "apps/search/assets/index-DDYkpfzY.js",
+          "path": "apps/search/assets/index-ZQ9FDa-a.js",
           "type": "script"
         },
         {
@@ -40,7 +40,7 @@
       "resourceUri": "ui://mcp-app/users",
       "assets": [
         {
-          "path": "apps/users/assets/index-DElxtkN-.js",
+          "path": "apps/users/assets/index-MWZE0kMn.js",
           "type": "script"
         },
         {
