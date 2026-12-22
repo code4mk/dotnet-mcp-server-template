@@ -2,6 +2,8 @@
   <!-- Central package management: set every NuGet version here, never in a .csproj. -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Lets a PackageVersion below pin a package nothing references directly (see Security). -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
   <ItemGroup Label="MCP">
@@ -16,6 +18,16 @@
     <!-- Pinned above the cache package's minimum: the app uses the Redis client directly (Core/Redis). -->
     <PackageVersion Include="StackExchange.Redis" Version="3.3.1" />
     <PackageVersion Include="DotNetEnv" Version="3.2.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Security">
+    <!--
+      Transitive only, by way of Microsoft.IdentityModel.Tokens, which asks for 10.0.2. That range is
+      affected by CVE-2026-128145 (GHSA-jhxf-6qff-p2jg, high, denial of service); 10.0.16 is the first
+      patched release. Transitive pinning raises it without a PackageReference the code does not need.
+      Drop this once the IdentityModel packages ask for 10.0.16 or later on their own.
+    -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">
