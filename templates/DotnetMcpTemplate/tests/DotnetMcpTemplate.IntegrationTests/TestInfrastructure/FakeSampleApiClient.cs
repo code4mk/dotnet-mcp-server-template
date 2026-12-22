@@ -29,8 +29,8 @@ internal sealed class FakeSampleApiClient : ISampleApiClient
 
     public Task<SamplePost?> GetPostAsync(int id, CancellationToken cancellationToken) => Task.FromResult(_posts.FirstOrDefault(p => p.Id == id));
 
-    // Nothing in the tool surface writes any more, so this is only reached if a test drives it directly.
-    // It no longer needs the lock the mutating create_project tool required.
+    // No tool writes any more, so this is only reached if a test drives it directly. It kept a lock while a
+    // mutating tool existed; with nothing adding to the list, there is no longer anything to guard.
     public Task<SamplePost> CreatePostAsync(SampleCreatePost post, CancellationToken cancellationToken) =>
         Task.FromResult(new SamplePost(_posts.Max(p => p.Id) + 1, post.UserId, post.Title, post.Body));
 }

@@ -29,7 +29,7 @@ public sealed class SignInHandlerTests(SignInHandlerTests.Factory factory) : ICl
 
         // Data the handler got from the backend is in the token.
         var token = new JsonWebToken(signIn.AccessToken);
-        Assert.Equal(["projects.read", "projects.write"], token.Claims.Where(c => c.Type == "permissions").Select(c => c.Value));
+        Assert.Equal(["billing.read", "billing.write"], token.Claims.Where(c => c.Type == "permissions").Select(c => c.Value));
         Assert.Equal("u-42", token.GetClaim("internal_user_id").Value);
 
         // Refresh: the backend is NOT called again, the enricher still has the session data.
@@ -120,7 +120,7 @@ public sealed class SignInHandlerTests(SignInHandlerTests.Factory factory) : ICl
             }
 
             context.SessionData["internal_user_id"] = "u-42";
-            context.SessionData["permissions"] = new JsonArray("projects.read", "projects.write");
+            context.SessionData["permissions"] = new JsonArray("billing.read", "billing.write");
             return ValueTask.CompletedTask;
         }
     }
