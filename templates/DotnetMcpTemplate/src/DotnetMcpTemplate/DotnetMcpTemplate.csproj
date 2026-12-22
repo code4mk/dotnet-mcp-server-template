@@ -5,11 +5,36 @@
     <Version>1.0.0</Version>
     <UserSecretsId>0b0e3a61-6a0d-4e0b-9e53-3e1a1d6b7c07</UserSecretsId>
     <!--
-      The server has no wwwroot and never calls UseStaticFiles, so static web assets discovery finds
-      nothing. The SDK then skips writing obj/<config>/net10.0/staticwebassets.development.json while
-      still registering it as an expected output, and `dotnet watch` reports it as missing on startup.
-      The MCP Apps build is copied by the None item below, not by static web assets, so turning the
-      feature off costs nothing. Remove this if the project ever gains a wwwroot.
+      ===================================================================================
+      REMOVE THIS LINE THE MOMENT YOU START SERVING STATIC FILES.
+      ===================================================================================
+
+      What it works around:
+        `dotnet watch` fails on startup with
+
+          Failed to read '...obj/Debug/net10.0/staticwebassets.development.json':
+          Could not find a part of the path '...'
+
+        The SDK never writes that file when a project has no static web assets, but it
+        still expects it, so watch reports a file that was never going to exist. The app
+        runs fine either way; the message is noise on every single run.
+
+      Why it is safe as this project stands:
+        There is no wwwroot here and nothing calls UseStaticFiles. An MCP server answers
+        over the protocol, not over HTTP file requests, so the static web assets pipeline
+        has nothing to do. The MCP Apps build in ui/ reaches the output directory through
+        the None item further down this file, not through static web assets, so it is
+        unaffected.
+
+      When to remove it:
+        Delete this property if you add a wwwroot, reference a Razor Class Library or a
+        Blazor component library, add a package that ships its own static assets, or call
+        UseStaticFiles / MapStaticAssets for any reason.
+
+        This matters more than it looks. Leaving it in place does not produce an error or
+        a warning — your static files simply will not be served, and nothing will point at
+        this line as the reason. If static content ever "just doesn't work" in this
+        project, look here first.
     -->
     <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
   </PropertyGroup>
