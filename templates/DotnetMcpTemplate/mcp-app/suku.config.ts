@@ -37,5 +37,22 @@ export default defineSukuConfig({
      * that directory and point at nothing.
      */
     resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+
+    /*
+     * Vite's own build options, not suku's `build` above (that one only takes outDir).
+     *
+     * zod ships `/*#__PURE__*\/` comments in positions Rollup will not read, and says so once per
+     * module per entry. Nothing here can fix a dependency's comments, so the warning is noise that
+     * buries real ones. Both halves of the condition matter: the code alone would also silence the
+     * same mistake in our own src/, and the path alone would silence real dependency problems.
+     */
+    build: {
+      rollupOptions: {
+        onwarn(warning, warn) {
+          if (warning.code === "INVALID_ANNOTATION" && warning.id?.includes("/node_modules/")) return;
+          warn(warning);
+        },
+      },
+    },
   },
 });
