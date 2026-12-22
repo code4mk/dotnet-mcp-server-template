@@ -15,25 +15,29 @@ export interface PagedResult<T> {
   readonly hasNextPage: boolean;
 }
 
-export interface ProjectDto {
+export interface PostDto {
   readonly id: number;
-  readonly name: string;
-  readonly description: string;
   readonly ownerUserId: number;
-  readonly priority: string;
-  readonly status: string;
+  readonly title: string;
+  readonly body: string;
 }
 
-export interface OwnerProjectCount {
+export interface OwnerItemCount {
   readonly ownerUserId: number;
   readonly ownerName: string;
-  readonly projects: number;
+  readonly items: number;
 }
 
-export interface ProjectsSummary {
-  readonly totalProjects: number;
+export interface StatusCount {
+  readonly status: string;
+  readonly items: number;
+}
+
+export interface DashboardSummary {
+  readonly totalItems: number;
   readonly owners: number;
-  readonly byOwner: readonly OwnerProjectCount[];
+  readonly byOwner: readonly OwnerItemCount[];
+  readonly byStatus: readonly StatusCount[];
 }
 
 export interface UserDto {

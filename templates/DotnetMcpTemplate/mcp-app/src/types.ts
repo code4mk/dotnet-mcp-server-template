@@ -1,9 +1,9 @@
 import type { AssertToolsTyped } from "@code4mk-dev/mcp-suku-core";
 
 import type {
+  DashboardSummary,
   PagedResult,
-  ProjectDto,
-  ProjectsSummary,
+  PostDto,
   SearchResults,
   UserDto,
 } from "./contract.js";
@@ -16,16 +16,16 @@ import type {
  */
 declare module "@code4mk-dev/mcp-suku-core" {
   interface SukuToolMap {
-    show_projects_dashboard: {
+    show_dashboard: {
       input: Record<string, never>;
-      result: ProjectsSummary;
+      result: DashboardSummary;
     };
-    list_projects: {
+    list_posts: {
       input: { ownerUserId?: number; page?: number; pageSize?: number };
-      result: PagedResult<ProjectDto>;
+      result: PagedResult<PostDto>;
     };
-    search_users: {
-      input: { query: string; page?: number; pageSize?: number };
+    list_users: {
+      input: { query?: string; page?: number; pageSize?: number };
       result: PagedResult<UserDto>;
     };
     search: {
@@ -40,9 +40,12 @@ declare module "@code4mk-dev/mcp-suku-core" {
  *
  * A misspelled key — `output` instead of `result` — is not an error on its own: the entry simply fails to
  * match and every result silently becomes `unknown`. This line fails to compile if that happens.
+ *
+ * Add every new tool to this union as well as to the map. A tool missing here is not an error either: it is
+ * simply unchecked, which is the failure this whole file exists to prevent.
  */
 type _ToolsAreTyped = AssertToolsTyped<
-  "show_projects_dashboard" | "list_projects" | "search_users" | "search"
+  "show_dashboard" | "list_posts" | "list_users" | "search"
 >;
 const _toolsAreTyped: _ToolsAreTyped = true;
 void _toolsAreTyped;

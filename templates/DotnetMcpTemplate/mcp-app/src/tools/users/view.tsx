@@ -5,7 +5,7 @@ import type { PagedResult, UserDto } from "@/contract.js";
 import { Avatar, Empty, Failed, Frame, List, Loading, Pending, meta, row } from "@/components";
 
 /**
- * Opened by search_users, and pages through the rest itself.
+ * Opened by list_users, and pages through the rest itself.
  *
  * The invocation carries page 1; every later page is a call the reader asked for, which is what a tool call
  * from a UI is for.
@@ -14,10 +14,10 @@ export function Users(): ReactNode {
   const invocation = useToolInvocation();
   const first = invocation?.result?.structuredContent as PagedResult<UserDto> | undefined;
   const query = String(useToolInput()?.["query"] ?? "");
-  const users = useMcpTool("search_users");
+  const users = useMcpTool("list_users");
 
   const shown = users.structured ?? first;
-  if (!shown) return <Pending source="search_users" />;
+  if (!shown) return <Pending source="list_users" />;
 
   const turn = (page: number): void => void users.call({ query, page, pageSize: shown.pageSize });
 

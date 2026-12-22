@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { SearchResults } from "@/contract.js";
 import { Empty, Frame, List, Pending, Pill, meta, row } from "@/components";
 
-/** Opened by search, which already returned the hits. Each one names a resource the host can read. */
+/** Opened by search, which already returned the hits. Each one names a demo:// resource the host can read. */
 export function Search(): ReactNode {
   const invocation = useToolInvocation();
   const found = invocation?.result?.structuredContent as SearchResults | undefined;

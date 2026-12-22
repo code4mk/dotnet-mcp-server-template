@@ -1,6 +1,6 @@
 import { defineMocks } from "@code4mk-dev/mcp-suku-mock";
 
-import { hitsFor, page, projectsOf, projectsSummary, usersMatching } from "@/data.js";
+import { dashboard, hitsFor, page, postsOf, usersMatching } from "@/data.js";
 import "../types.js";
 
 /**
@@ -13,17 +13,17 @@ import "../types.js";
  */
 export default defineMocks({
   // The default for any entry without its own mocks.ts; each tool directory overrides it.
-  invocation: { toolName: "show_projects_dashboard", input: {} },
+  invocation: { toolName: "show_dashboard", input: {} },
 
   host: { theme: "light", locale: "en-US" },
 
   tools: {
-    show_projects_dashboard: { structuredContent: projectsSummary() },
-    list_projects: (args) => ({
-      structuredContent: page(projectsOf(args.ownerUserId), args.page ?? 1, args.pageSize ?? 10),
+    show_dashboard: { structuredContent: dashboard() },
+    list_posts: (args) => ({
+      structuredContent: page(postsOf(args.ownerUserId), args.page ?? 1, args.pageSize ?? 10),
     }),
-    search_users: (args) => ({
-      structuredContent: page(usersMatching(args.query), args.page ?? 1, args.pageSize ?? 10),
+    list_users: (args) => ({
+      structuredContent: page(usersMatching(args.query ?? ""), args.page ?? 1, args.pageSize ?? 10),
     }),
     search: (args) => ({
       structuredContent: { query: args.query, results: [...hitsFor(args.query, args.limit ?? 5)] },
@@ -33,9 +33,9 @@ export default defineMocks({
   scenarios: {
     empty: {
       tools: {
-        show_projects_dashboard: { structuredContent: { totalProjects: 0, owners: 0, byOwner: [] } },
-        list_projects: { structuredContent: page([]) },
-        search_users: { structuredContent: page([]) },
+        show_dashboard: { structuredContent: { totalItems: 0, owners: 0, byOwner: [], byStatus: [] } },
+        list_posts: { structuredContent: page([]) },
+        list_users: { structuredContent: page([]) },
         search: { structuredContent: { query: "nothing", results: [] } },
       },
     },
