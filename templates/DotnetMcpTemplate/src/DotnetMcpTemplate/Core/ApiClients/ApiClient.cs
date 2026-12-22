@@ -14,8 +14,8 @@ public sealed class RequestHeaders : Dictionary<string, string>
 
 /// <summary>
 /// Base class for typed API clients: one subclass per data source (see ApiClients/SampleApi).
-/// Base URL, default headers, auth, retries, timeouts and correlation ids come from the registration
-/// (<c>AddApiClient</c>), so subclasses only describe the endpoints.
+/// Base URL, auth, retries, timeouts and correlation ids come from the registration (<c>AddApiClient</c>), so
+/// subclasses only describe the endpoints.
 /// </summary>
 /// <remarks>
 /// Async only (sync HTTP blocks server threads). Headers are per request or set at registration: the underlying

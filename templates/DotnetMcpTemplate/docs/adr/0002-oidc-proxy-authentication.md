@@ -1,13 +1,14 @@
-# ADR-0002: OIDC proxy authentication, extensible providers
+# ADR-0002: OIDC proxy authentication
 
 | Status | Accepted |
 | --- | --- |
 
 ## Decision
 
-The default auth provider (`AUTH_PROVIDER=oidc`) makes the MCP server the OAuth 2.1 authorization server for MCP
-clients and logs users in at **any OIDC identity provider** with our own client id. It validates the ID token,
-merges userinfo, and issues its own short-lived JWT. Providers are pluggable through `IAuthProvider`.
+The MCP server is the OAuth 2.1 authorization server for MCP clients and logs users in at **any OIDC identity
+provider** with our own client id. It validates the ID token, optionally merges userinfo (`OIDC_USERINFO`), and
+issues its own short-lived JWT.
+`AUTH_ENABLE=false` turns authentication off for local development, and is refused outside `APP_ENV=dev`.
 
 ## Why
 
@@ -18,8 +19,9 @@ merges userinfo, and issues its own short-lived JWT. Providers are pluggable thr
 
 ## Consequences
 
-- The proxy holds state (client registrations, sessions, refresh tokens): in files for one instance (survives
-  restarts), Redis for many. Refresh tokens rotate with a short reuse window, and every refresh extends the session,
+- The proxy holds state (client registrations, sessions, refresh tokens) in Redis, so restarts keep sign-ins and
+  every instance shares them. Refresh tokens rotate with a short reuse window, and every refresh extends the session,
   so active users never sign in again.
+- The server needs a Redis to run with authentication on.
 - A consent page is required (MCP security best practices: confused deputy).
 - `AUTH_TOKEN_SIGNING_KEY` is critical: it signs tokens and encrypts IdP tokens. Rotating it signs everyone out.

@@ -2,9 +2,9 @@
 
 | Component | Folder | Attribute on class | Attribute on method | What it is |
 | --- | --- | --- | --- | --- |
-| Tool | `Capabilities/Tools/` | `[McpServerToolType]` | `[McpServerTool(Name = "...")]` | An action the model calls |
-| Resource | `Capabilities/Resources/` | `[McpServerResourceType]` | `[McpServerResource(UriTemplate = "...", Name = "...")]` | Data read by URI |
-| Prompt | `Capabilities/Prompts/` | `[McpServerPromptType]` | `[McpServerPrompt(Name = "...")]` | A reusable prompt template |
+| Tool | `Features/Tools/` | `[McpServerToolType]` | `[McpServerTool(Name = "...")]` | An action the model calls |
+| Resource | `Features/Resources/` | `[McpServerResourceType]` | `[McpServerResource(UriTemplate = "...", Name = "...")]` | Data read by URI |
+| Prompt | `Features/Prompts/` | `[McpServerPromptType]` | `[McpServerPrompt(Name = "...")]` | A reusable prompt template |
 
 Every class needs `[Authorize]` or `[AllowAnonymous]`; every method needs an explicit `Name` (architecture tests).
 Classes are discovered automatically; there is no registration line.

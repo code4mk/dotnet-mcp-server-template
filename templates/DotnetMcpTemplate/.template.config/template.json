@@ -37,8 +37,8 @@
         {
           "exclude": [
             "**/[Bb]in/**", "**/[Oo]bj/**", "**/.vs/**", "**/.idea/**", "**/*.user",
-            "**/TestResults/**", ".git/**", ".template.config/**", ".env", ".data/**",
-            "ui/node_modules/**", "ui/dist/**"
+            "**/TestResults/**", ".git/**", ".template.config/**", ".env",
+            "mcp-app/node_modules/**", "mcp-app/dist/**", "mcp-app/.turbo/**"
           ]
         }
       ]

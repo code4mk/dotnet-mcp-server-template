@@ -20,10 +20,10 @@ public static partial class OidcSignIn
         public string RefreshToken => Tokens.GetProperty("refresh_token").GetString()!;
     }
 
-    public static HttpClient Browser(OidcProxyServerFactory factory) =>
+    public static HttpClient Browser(McpServerFactory factory) =>
         factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
 
-    public static async Task<Result> SignInAsync(OidcProxyServerFactory factory)
+    public static async Task<Result> SignInAsync(McpServerFactory factory)
     {
         var (browser, clientId, verifier, callbackRedirect) = await UntilCallbackAsync(factory);
         var code = QueryHelpers.ParseQuery(callbackRedirect.Query)["code"].ToString();
@@ -40,7 +40,7 @@ public static partial class OidcSignIn
     }
 
     /// <summary>Runs the flow up to the IdP callback and returns where the server sends the MCP client next.</summary>
-    public static async Task<(HttpClient Browser, string ClientId, string Verifier, Uri CallbackRedirect)> UntilCallbackAsync(OidcProxyServerFactory factory)
+    public static async Task<(HttpClient Browser, string ClientId, string Verifier, Uri CallbackRedirect)> UntilCallbackAsync(McpServerFactory factory)
     {
         var browser = Browser(factory);
         var registration = await (await browser.PostAsJsonAsync("/oauth/register", new
@@ -70,7 +70,7 @@ public static partial class OidcSignIn
         }));
         var idpAuthorize = QueryHelpers.ParseQuery(consent.Headers.Location!.Query);
 
-        OidcProxyServerFactory.Idp.Nonce = idpAuthorize["nonce"];
+        McpServerFactory.Idp.Nonce = idpAuthorize["nonce"];
         var callback = await browser.GetAsync($"/oauth/callback?code=upstream-code&state={Uri.EscapeDataString(idpAuthorize["state"]!)}");
         return (browser, clientId, verifier, callback.Headers.Location!);
     }

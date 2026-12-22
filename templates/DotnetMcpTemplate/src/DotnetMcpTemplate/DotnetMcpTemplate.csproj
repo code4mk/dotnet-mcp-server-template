@@ -17,8 +17,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Built MCP App bundles (one self-contained .html per entry) ship next to the app. -->
-    <None Include="ui_dist\**\*.html" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The MCP Apps build from mcp-app/ (manifest, documents and assets) ships next to the app. -->
+    <None Include="ui\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

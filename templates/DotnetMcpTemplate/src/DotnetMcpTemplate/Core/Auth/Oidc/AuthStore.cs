@@ -4,7 +4,7 @@ using Microsoft.Extensions.Caching.Distributed;
 namespace DotnetMcpTemplate.Core.Auth.Oidc;
 
 /// <summary>
-/// Short-lived OAuth state on top of IDistributedCache (memory or Redis): client registrations, pending logins,
+/// Short-lived OAuth state in Redis: client registrations, pending logins,
 /// authorization codes, sessions and refresh tokens. Codes and tokens are stored by hash.
 /// </summary>
 public sealed class AuthStore(IDistributedCache cache)

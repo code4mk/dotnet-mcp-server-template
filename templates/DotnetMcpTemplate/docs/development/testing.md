@@ -7,7 +7,7 @@ dotnet test --filter "FullyQualifiedName~ToolTests"
 cd ui && pnpm run typecheck                   # MCP App views
 ```
 
-Tests mirror the source tree (`tests/*/Capabilities/...`, `tests/*/Core/...`). CI runs all of them plus the UI build.
+Tests mirror the source tree (`tests/*/Features/...`, `tests/*/Core/...`). CI runs all of them plus the UI build.
 
 | Project | Tests | Speed |
 | --- | --- | --- |
@@ -49,11 +49,13 @@ public sealed class InvoiceToolTests(McpServerFactory factory) : IClassFixture<M
 }
 ```
 
-- **Auth:** `AUTH_PROVIDER=test` accepts `Bearer test|{userId}|{scopes}`. Build tokens with
+- **Auth:** `TestAuthServerFactory` accepts `Bearer test|{userId}|{scopes}` instead of a sign-in. Build tokens with
   `TestAuthProvider.Token("alice", scopes: "mcp:tools projects:write")`; `null` connects anonymously.
 - **Fakes:** override `ConfigureTestServices` in a factory subclass to replace more services.
 - **Settings:** pass overrides to the protected `McpServerFactory(overrides)` constructor (see
   `OidcProxyServerFactory`, which runs the whole OAuth flow against `FakeIdentityProvider`).
+- **No Redis needed:** `OidcProxyServerFactory` replaces the Redis sign-in store with one in-memory store shared by
+  every test server, so restarts and several instances behave as they do with a real Redis.
 - **Every class joins `[Collection(ServerCollection.Name)]`:** settings are environment variables read at startup,
   so servers must not start in parallel.
 
@@ -70,6 +72,10 @@ Add a rule here when a code review comment keeps repeating.
 
 ## MCP App views
 
-`pnpm run build` typechecks and builds; CI also fails when the committed `ui_dist/` bundles are stale. Each view
-validates tool outputs against its `schema.ts` at runtime, so a C# record change that breaks a view shows up as a
-clear message in the view. Preview every state with `pnpm dev` (sample data from `sandbox.ts`).
+`pnpm typecheck` and `pnpm build` run in CI, which also fails when the committed build in
+`src/DotnetMcpTemplate/ui/` is stale. The tool map in `mcp-app/src/types.ts` ties each tool name to the response
+types in `src/contract.ts`, so a C# record change that breaks a view is a compile error rather than a blank
+panel. Preview every state with `pnpm dev` and its scenarios (`empty`, `slow`, `failing`, `standalone`, `dark`).
+
+The server's own side is tested in `UnitTests/Core/Mcp/UiBundlesTests.cs`: the manifest it refuses, and the
+ways inlining an entry can go wrong.

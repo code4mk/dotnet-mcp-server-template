@@ -3,7 +3,7 @@ using DotnetMcpTemplate.Core.Common.Settings;
 
 namespace DotnetMcpTemplate.Core.Auth.Oidc;
 
-/// <summary>Your identity provider (any OIDC IdP). Registered only when AUTH_PROVIDER=oidc.</summary>
+/// <summary>Your identity provider (any OIDC IdP). Registered only when AUTH_ENABLE=true.</summary>
 public sealed class OidcSettings : IValidatableObject
 {
     /// <summary>The IdP's discovery document, e.g. https://login.example.com/.well-known/openid-configuration.</summary>
@@ -28,17 +28,9 @@ public sealed class OidcSettings : IValidatableObject
     [Required]
     public string Scopes { get; init; } = "openid,profile,email";
 
-    /// <summary>auto: call userinfo when the IdP advertises it | always | never.</summary>
+    /// <summary>Call the IdP's userinfo endpoint at sign-in; its claims win over the ID token's.</summary>
     [ConfigurationKeyName("OIDC_USERINFO")]
-    [AllowedValues("auto", "always", "never")]
-    public string UserInfo { get; init; } = "auto";
-
-    /// <summary>
-    /// Extra IdP claims copied into server tokens, comma-separated (e.g. roles,groups,tenant_id). IdPs name these
-    /// differently, so none are copied by default; read them from <see cref="AppUser.Claims"/> or require them in a policy.
-    /// </summary>
-    [ConfigurationKeyName("OIDC_TOKEN_CLAIMS")]
-    public string? TokenClaims { get; init; }
+    public bool UserInfo { get; init; }
 
     public IReadOnlyList<string> ScopeList => Scopes.SplitList();
 

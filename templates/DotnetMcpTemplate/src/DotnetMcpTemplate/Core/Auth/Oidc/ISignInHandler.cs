@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace DotnetMcpTemplate.Core.Auth.Oidc;
 
 /// <summary>
-/// Runs once per sign-in (AUTH_PROVIDER=oidc), after the user signed in at the identity provider and before the MCP
+/// Runs once per sign-in, after the user signed in at the identity provider and before the MCP
 /// client gets a token: sync the user to your backend, fetch permissions, check a subscription, or refuse the sign-in.
 /// Register as many as you like, in order: <c>services.AddScoped&lt;ISignInHandler, MySignInHandler&gt;()</c>. Each runs
 /// in a DI scope, so it can use typed API clients and scoped services.
@@ -44,7 +44,7 @@ public sealed class SignInContext(
     /// <summary>The validated ID token's claims, exactly as the IdP sent them (including iss, aud, exp).</summary>
     public JsonObject IdToken { get; } = idToken;
 
-    /// <summary>The userinfo response, or null when it wasn't called (OIDC_USERINFO, or no userinfo endpoint).</summary>
+    /// <summary>The userinfo response, or null when OIDC_USERINFO=false.</summary>
     public JsonObject? UserInfo { get; } = userInfo;
 
     /// <summary>ID token and userinfo combined: userinfo wins for the same claim, protocol claims removed.</summary>

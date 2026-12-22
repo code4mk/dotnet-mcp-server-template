@@ -92,13 +92,10 @@ public static class OAuthProxyEndpoints
             return Results.Redirect(proxy.DenyRedirect(transaction));
         }
 
-        if (proxy.ConsentRememberDays > 0)
-        {
-            context.Response.Cookies.Append(
-                proxy.ConsentCookieName(transaction.ClientId),
-                proxy.ConsentCookieValue(transaction.ClientId),
-                CookieOptions(context, TimeSpan.FromDays(proxy.ConsentRememberDays), OAuthProxy.AuthorizePath));
-        }
+        context.Response.Cookies.Append(
+            proxy.ConsentCookieName(transaction.ClientId),
+            proxy.ConsentCookieValue(transaction.ClientId),
+            CookieOptions(context, AuthLifetimes.Consent, OAuthProxy.AuthorizePath));
 
         return Results.Redirect(await proxy.StartUpstreamLoginAsync(transaction, cancellationToken));
     }

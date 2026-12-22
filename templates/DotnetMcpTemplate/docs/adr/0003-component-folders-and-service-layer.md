@@ -9,7 +9,7 @@ The project is split by how often code changes. What you write every day is at t
 
 ```text
 src/DotnetMcpTemplate/
-├── Capabilities/   Tools/, Resources/, Prompts/: what the server exposes (thin)
+├── Features/       Tools/, Resources/, Prompts/: what the server exposes (thin)
 ├── Services/       Business rules
 ├── Models/         Request/response DTOs
 ├── Integrations/   One folder per external API: typed client + its models
@@ -19,7 +19,7 @@ src/DotnetMcpTemplate/
 Calls flow in one direction:
 
 ```text
-Capabilities  →  Services  →  Integrations  →  external APIs
+Features      →  Services  →  Integrations  →  external APIs
 ```
 
 Tools, resources and prompts are thin (MCP shape, auth, validated input, one service call). Services hold business
@@ -28,5 +28,5 @@ architecture tests enforce the direction.
 
 ## Consequences
 
-- A new feature touches `Capabilities/`, `Services/`, `Models/` and maybe `Integrations/`; `Core/` rarely changes.
-- Tests mirror the source tree (`tests/*/Capabilities/...`, `tests/*/Core/...`).
+- A new feature touches `Features/`, `Services/`, `Models/` and maybe `Integrations/`; `Core/` rarely changes.
+- Tests mirror the source tree (`tests/*/Features/...`, `tests/*/Core/...`).

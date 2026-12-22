@@ -13,11 +13,11 @@ public static class IntegrationsSetup
         services.AddHttpContextAccessor();
 
         services.AddApiClient<ISampleApiClient, SampleApiClient>(configuration, SampleApiClient.Prefix);
-        // services.AddApiClient<ICrmClient, CrmClient>(configuration, "CRM");
+        // services.AddApiClient<ICrmClient, CrmClient>(configuration, "CRM", ApiAuthTypes.ApiKey);   // CRM_API_KEY
 
-        // Redis (docs/development/redis.md). AUTH_STORE=redis registers it already; add it for your own caching, locks...
+        // Redis (docs/development/redis.md). The oidc auth provider registers it already; add it for your own caching, locks...
         // services.AddAppRedis(configuration);
-        // Your vendor's connection (Azure Entra ID, AWS, GCP, cluster, certificates) instead of the REDIS_URL default:
+        // Your vendor's connection (Azure Entra ID, AWS, GCP, cluster, certificates) instead of the REDIS_* default:
         // services.AddRedisConnectionFactory<MyRedisConnectionFactory>();
 
         return services;

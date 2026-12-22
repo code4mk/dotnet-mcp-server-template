@@ -7,16 +7,22 @@ namespace DotnetMcpTemplate.Core.ApiClients;
 
 public static class ApiClientRegistration
 {
+    /// <summary>Timeout per attempt, and retries for transient failures (5xx, 408, 429, network errors).</summary>
+    private static readonly TimeSpan AttemptTimeout = TimeSpan.FromSeconds(30);
+    private static readonly int RetryCount = 3;
+
     /// <summary>
-    /// Registers a typed API client for one data source configured with environment variables {prefix}_*.
-    /// Settings are validated immediately (startup fails with the variable names). Adds, in order:
-    /// retries + circuit breaker + timeouts, authentication, correlation id and default headers.
+    /// Registers a typed API client for one data source: {prefix}_BASE_URL plus the credentials <paramref name="auth"/>
+    /// needs. Settings are validated immediately (startup fails with the variable names). Adds, in order:
+    /// retries + circuit breaker + timeouts, authentication and the correlation id. Default headers, if the API needs
+    /// any, go in the client's own class.
     /// </summary>
-    public static IHttpClientBuilder AddApiClient<TClient, TImplementation>(this IServiceCollection services, IConfiguration configuration, string prefix)
+    public static IHttpClientBuilder AddApiClient<TClient, TImplementation>(
+        this IServiceCollection services, IConfiguration configuration, string prefix, string auth = ApiAuthTypes.None)
         where TClient : class
         where TImplementation : ApiClient, TClient
     {
-        var settings = ReadSettings(configuration, prefix);
+        var settings = ReadSettings(configuration, prefix, auth);
         services.AddKeyedSingleton(prefix, settings);
 
         var builder = services.AddHttpClient<TClient, TImplementation>(client =>
@@ -24,27 +30,19 @@ public static class ApiClientRegistration
             client.BaseAddress = new Uri(settings.BaseUrl.EndsWith('/') ? settings.BaseUrl : settings.BaseUrl + "/");
             client.Timeout = Timeout.InfiniteTimeSpan;   // timeouts are handled by the resilience pipeline
             client.DefaultRequestHeaders.UserAgent.ParseAdd($"DotnetMcpTemplate/{Core.Mcp.AppVersion.Current}");
-            foreach (var (name, value) in settings.DefaultHeaders)
-            {
-                client.DefaultRequestHeaders.TryAddWithoutValidation(name, value);
-            }
         });
 
         // Outermost first: a retry re-runs the auth handler (fresh token) and keeps the correlation id.
         builder.AddStandardResilienceHandler(options =>
         {
-            var attempt = TimeSpan.FromSeconds(settings.TimeoutSeconds);
-            options.AttemptTimeout.Timeout = attempt;
-            options.TotalRequestTimeout.Timeout = attempt * (settings.RetryCount + 1) + TimeSpan.FromSeconds(settings.RetryCount * 5);
-            options.CircuitBreaker.SamplingDuration = attempt * 2 > TimeSpan.FromSeconds(30) ? attempt * 2 : TimeSpan.FromSeconds(30);
-            options.Retry.MaxRetryAttempts = settings.RetryCount;
-            if (!settings.RetryUnsafeMethods)
-            {
-                options.Retry.DisableForUnsafeHttpMethods();
-            }
+            options.AttemptTimeout.Timeout = AttemptTimeout;
+            options.TotalRequestTimeout.Timeout = AttemptTimeout * (RetryCount + 1) + TimeSpan.FromSeconds(RetryCount * 5);
+            options.CircuitBreaker.SamplingDuration = AttemptTimeout * 2;
+            options.Retry.MaxRetryAttempts = RetryCount;
+            options.Retry.DisableForUnsafeHttpMethods();   // POST/PATCH/PUT/DELETE: safe only for idempotent APIs
         });
 
-        switch (settings.Auth)
+        switch (auth)
         {
             case ApiAuthTypes.Bearer:
                 builder.AddHttpMessageHandler(() => new StaticHeaderHandler("Authorization", "Bearer " + settings.Token));
@@ -69,12 +67,13 @@ public static class ApiClientRegistration
         return builder;
     }
 
-    public static ApiClientSettings ReadSettings(IConfiguration configuration, string prefix)
+    public static ApiClientSettings ReadSettings(IConfiguration configuration, string prefix, string auth = ApiAuthTypes.None)
     {
         // Bind {prefix}_BASE_URL etc.: ConfigurationKeyName values start with "_", so bind against a prefixed view.
         var settings = new ApiClientSettings();
         new PrefixedConfiguration(configuration, prefix).Bind(settings);
         settings.Prefix = prefix;
+        settings.Auth = auth;
 
         var errors = EnvSettingsValidation.Validate(settings, prefix);
         return errors.Count == 0

@@ -17,10 +17,10 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddHealthChecks();
 
-builder.Services.AddAppAuth(builder.Configuration);           // auth provider, policies, AppUser
+builder.Services.AddAppAuth(builder.Configuration);           // authentication, policies, AppUser
 builder.Services.AddIntegrations(builder.Configuration);       // external APIs / data sources
 builder.Services.AddAppServices();                            // business services
-builder.Services.AddAppMcpServer();                           // tools, resources, prompts, filters, MCP Apps
+builder.Services.AddAppMcpServer(builder.Configuration, builder.Environment);                           // tools, resources, prompts, filters, MCP Apps
 
 var app = builder.Build();
 app.ValidateSettings();                                        // report every settings error at once
@@ -34,7 +34,7 @@ app.UseAuthorization();
 
 app.MapServerInfo();                                           // GET /
 app.MapHealthChecks("/health");
-app.MapAppAuth();                                              // provider endpoints (OAuth proxy)
+app.MapAppAuth();                                              // OAuth proxy endpoints
 app.MapAppMcp();                                               // MCP endpoint (MCP_PATH)
 
 await app.RunAsync();

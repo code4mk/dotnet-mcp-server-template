@@ -32,7 +32,7 @@ public sealed class TokenClaimsEnricherTests(TokenClaimsEnricherTests.Factory fa
         Assert.NotEqual(true, (await mcp.CallToolAsync("whoami")).IsError);
     }
 
-    public sealed class Factory : OidcProxyServerFactory
+    public sealed class Factory : McpServerFactory
     {
         protected override void ConfigureTestServices(IServiceCollection services)
         {

@@ -12,7 +12,7 @@ namespace DotnetMcpTemplate.IntegrationTests.Core.Auth;
 
 /// <summary>The whole login as an MCP client does it: register → authorize → consent → IdP → callback → token → MCP call.</summary>
 [Collection(ServerCollection.Name)]
-public sealed partial class OidcProxyFlowTests(OidcProxyServerFactory factory) : IClassFixture<OidcProxyServerFactory>
+public sealed partial class OidcProxyFlowTests(McpServerFactory factory) : IClassFixture<McpServerFactory>
 {
     private const string RedirectUri = "http://localhost:9999/callback";
 
@@ -93,10 +93,10 @@ public sealed partial class OidcProxyFlowTests(OidcProxyServerFactory factory) :
         Assert.Equal("S256", idpAuthorize["code_challenge_method"].ToString());
 
         // 4. The IdP redirects back with a code
-        OidcProxyServerFactory.Idp.Nonce = idpAuthorize["nonce"];
+        McpServerFactory.Idp.Nonce = idpAuthorize["nonce"];
         var callback = await browser.GetAsync($"/oauth/callback?code=upstream-code&state={Uri.EscapeDataString(idpAuthorize["state"]!)}");
         Assert.Equal(HttpStatusCode.Redirect, callback.StatusCode);
-        Assert.StartsWith("Basic ", OidcProxyServerFactory.Idp.LastTokenRequestAuthorization);   // client_secret_basic
+        Assert.StartsWith("Basic ", McpServerFactory.Idp.LastTokenRequestAuthorization);   // client_secret_basic
 
         var clientRedirect = callback.Headers.Location!;
         Assert.StartsWith(RedirectUri, clientRedirect.ToString());
@@ -122,12 +122,6 @@ public sealed partial class OidcProxyFlowTests(OidcProxyServerFactory factory) :
         var text = string.Concat(whoami.Content.OfType<TextContentBlock>().Select(c => c.Text));
         Assert.Contains(FakeIdentityProvider.Subject, text);
         Assert.Contains("Alice Example", text);   // userinfo wins over the ID token's "Alice"
-        Assert.Contains("Research", text);        // OIDC_TOKEN_CLAIMS=department
-        Assert.Contains("admin", text);           // IdP roles, copied with OIDC_TOKEN_CLAIMS=roles
-
-        // Copied array claims are one claim per value, so policies can use RequireClaim("roles", "admin")
-        var roleClaims = new Microsoft.IdentityModel.JsonWebTokens.JsonWebToken(accessToken).Claims.Where(c => c.Type == "roles");
-        Assert.Equal(["admin"], roleClaims.Select(c => c.Value));
 
         // 7. An expired access token is replaced with the refresh token, no sign-in; the new token works
         factory.Clock.Reset();

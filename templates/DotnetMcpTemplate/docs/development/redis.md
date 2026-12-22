@@ -1,38 +1,42 @@
 # Redis
 
-Redis is optional. You need it when you run **several instances** (they must share sign-ins: `AUTH_STORE=redis`), or
-when your own code wants a shared cache, locks or rate limits. The app has **one Redis connection**
-(StackExchange.Redis), used by the auth store and by your code alike, and **one place to decide how it connects**:
-`IRedisConnectionFactory`.
+Redis holds the sign-ins, so the server needs one unless authentication is off (`AUTH_ENABLE=false`).
+Your own code can use it too, for a shared cache, locks or rate limits.
+The app has **one Redis connection** (StackExchange.Redis), used by the auth store and by your code alike, and **one
+place to decide how it connects**: `IRedisConnectionFactory`.
 
 ```text
 Core/Redis/
-├── IRedisConnectionFactory.cs   the extension point + DefaultRedisConnectionFactory (REDIS_URL)
-├── RedisConnectionString.cs     REDIS_URL → ConfigurationOptions (reuse it in your factory)
+├── IRedisConnectionFactory.cs   the extension point + DefaultRedisConnectionFactory (REDIS_*)
+├── RedisConfiguration.cs        REDIS_* → ConfigurationOptions (reuse it in your factory)
 ├── RedisConnection.cs           the shared connection, created on first use, retried after a failed connect
 ├── RedisHealthCheck.cs          "redis" in GET /health
 └── RedisSetup.cs                AddAppRedis(), AddRedisConnectionFactory<T>()
 ```
 
-## With a connection string: nothing to write
+## With settings: nothing to write
 
 ```bash
-AUTH_STORE=redis
-REDIS_URL=rediss://default:password@my-cache.example.com:6380/0
+REDIS_HOST=my-cache.example.com
+REDIS_PORT=6380
+REDIS_PASSWORD=...
+REDIS_SSL=true
 ```
 
-`REDIS_URL` accepts either format:
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `REDIS_HOST` | `localhost` | One host, or several comma-separated: `node1,node2:6380,node3`. A host may carry its own port |
+| `REDIS_PORT` | `6379` | Port for the hosts that don't carry one |
+| `REDIS_USER` | | ACL user. Empty = the default user |
+| `REDIS_PASSWORD` | | Password or auth string |
+| `REDIS_DATABASE` | `0` | Database to select. Must stay `0` with `REDIS_CLUSTER=true` |
+| `REDIS_SSL` | `false` | TLS, with the first host as the certificate name. Required by most managed services |
+| `REDIS_CLUSTER` | `false` | Redis Cluster: the other nodes are discovered from `REDIS_HOST`, and no database is selected |
 
-| Format | Example |
-| --- | --- |
-| URL (what most vendors hand out) | `redis://localhost:6379`, `redis://:password@host:6379/0`, `rediss://user:password@host:6380` (`rediss` = TLS) |
-| StackExchange.Redis connection string | `host:6379,password=...,ssl=true,abortConnect=false` |
-| Cluster | `node1:6379,node2:6379,node3:6379,password=...` (cluster mode is detected automatically) |
-| Sentinel | `sentinel1:26379,sentinel2:26379,serviceName=mymaster` |
-
-Escape special characters in URL passwords (`@` → `%40`, `%` → `%25`). The connection doesn't fail at startup while
-Redis is unreachable; it keeps retrying, and `GET /health` reports `redis` as unhealthy (HTTP 503) until it's back.
-All options of the connection string format: [StackExchange.Redis configuration](https://stackexchange.github.io/StackExchange.Redis/Configuration).
+The connection doesn't fail at startup while Redis is unreachable; it keeps retrying, and `GET /health` reports
+`redis` as unhealthy (HTTP 503) until it's back. Anything these settings don't cover — Sentinel's `serviceName`, a
+proxy, tuned timeouts — goes in your own factory below, which builds `ConfigurationOptions` directly:
+[StackExchange.Redis configuration](https://stackexchange.github.io/StackExchange.Redis/Configuration).
 
 ## With code: your own factory
 
@@ -46,7 +50,7 @@ public sealed class MyRedisConnectionFactory(RedisSettings settings) : IRedisCon
 {
     public async Task<IConnectionMultiplexer> ConnectAsync(CancellationToken cancellationToken)
     {
-        var options = RedisConnectionString.Parse(settings.Url!);   // start from REDIS_URL (or build from scratch)
+        var options = RedisConfiguration.Build(settings);   // start from the REDIS_* settings (or build from scratch)
         // ... vendor-specific setup ...
         return await ConnectionMultiplexer.ConnectAsync(options);
     }
@@ -69,7 +73,7 @@ The vendor calls below are sketches: check each SDK's docs for the version you u
 package), with `Microsoft.Azure.StackExchangeRedis` and `Azure.Identity`:
 
 ```csharp
-var options = RedisConnectionString.Parse(settings.Url!);            // e.g. rediss://my-cache.redis.cache.windows.net:6380
+var options = RedisConfiguration.Build(settings);                    // REDIS_HOST=my-cache.redis.cache.windows.net, REDIS_SSL=true
 await options.ConfigureForAzureWithTokenCredentialAsync(new DefaultAzureCredential());
 return await ConnectionMultiplexer.ConnectAsync(options);
 ```
@@ -80,7 +84,7 @@ return await ConnectionMultiplexer.ConnectAsync(options);
 var secret = await secrets.GetSecretValueAsync(new GetSecretValueRequest { SecretId = "prod/redis" }, cancellationToken);
 var credentials = JsonSerializer.Deserialize<RedisCredentials>(secret.SecretString)!;   // { "user": ..., "password": ... }
 
-var options = RedisConnectionString.Parse(settings.Url!);            // rediss://my-cluster.xxxxxx.cache.amazonaws.com:6379
+var options = RedisConfiguration.Build(settings);                    // REDIS_HOST=my-cluster.xxxxxx.cache.amazonaws.com
 options.User = credentials.User;
 options.Password = credentials.Password;
 return await ConnectionMultiplexer.ConnectAsync(options);
@@ -92,7 +96,7 @@ re-create the connection before they expire.
 **Google Cloud Memorystore with in-transit encryption** (AUTH string + the instance's CA certificate):
 
 ```csharp
-var options = RedisConnectionString.Parse(settings.Url!);            // rediss://:auth-string@10.0.0.3:6378
+var options = RedisConfiguration.Build(settings);                    // REDIS_HOST=10.0.0.3, REDIS_PORT=6378, REDIS_SSL=true
 options.TrustIssuer("/secrets/memorystore-server-ca.pem");
 return await ConnectionMultiplexer.ConnectAsync(options);
 ```
@@ -100,7 +104,7 @@ return await ConnectionMultiplexer.ConnectAsync(options);
 **Self-hosted with client certificates (mutual TLS):**
 
 ```csharp
-var options = RedisConnectionString.Parse(settings.Url!);
+var options = RedisConfiguration.Build(settings);
 options.CertificateSelection += (_, _, _, _, _) => X509Certificate2.CreateFromPemFile("/certs/client.pem", "/certs/client.key");
 options.TrustIssuer("/certs/ca.pem");
 return await ConnectionMultiplexer.ConnectAsync(options);
@@ -112,7 +116,7 @@ Settings your factory needs (secret ids, certificate paths) go in a settings cla
 ## Using Redis in your code
 
 ```csharp
-// Integrations/IntegrationsSetup.cs: only needed when AUTH_STORE isn't redis
+// Integrations/IntegrationsSetup.cs: only needed when AUTH_ENABLE=false
 services.AddAppRedis(configuration);
 ```
 
@@ -132,8 +136,9 @@ the auth store uses `mcp-auth:`.
 
 ## Operations
 
-- **Several instances** need `AUTH_STORE=redis` *and* the same `AUTH_TOKEN_SIGNING_KEY` on every instance.
+- **Several instances** share one Redis and need the same `AUTH_TOKEN_SIGNING_KEY` on every instance.
 - **Persistence:** sign-ins live in Redis. Use a Redis with persistence or replication, or everyone signs in again
   after a Redis restart.
 - **Health:** `GET /health` includes `redis` whenever Redis is registered. Point your load balancer or orchestrator at it.
-- **Security:** use TLS (`rediss://`, `ssl=true`) and a password, ACL user or token outside local development.
+- **Security:** use TLS (`REDIS_SSL=true`) and a password, ACL user or token outside local development.
+- **Sentinel:** set `ConfigurationOptions.ServiceName` in your own factory; the settings above cover single nodes and clusters.

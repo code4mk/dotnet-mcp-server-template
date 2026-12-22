@@ -21,8 +21,8 @@ public sealed class PaymentSettings : IEnvSettings
 ```
 
 Inject it directly (`PaymentSettings settings`). Startup fails with every problem listed by variable name.
-Settings that only apply to one auth provider (`OidcSettings`, `OidcProxySettings`, `JwtProviderSettings`) or one
-API client are not marked; they are registered by that provider/client, so unused ones need no values.
+Settings that only apply when a feature is on (`OidcSettings` and `OidcProxySettings` with `AUTH_ENABLE=true`,
+`RedisSettings`, one API client's) are not marked; they are registered with that feature, so unused ones need no values.
 
 ## Main variables
 
@@ -32,10 +32,9 @@ API client are not marked; they are registered by that provider/client, so unuse
 | `APP_PORT` | `5080` | Listening port (also Docker) |
 | `APP_URL` | `http://localhost:${APP_PORT}` | Public URL; token audience and issuer. Set it behind a proxy |
 | `MCP_SERVER_NAME`, `MCP_PATH`, `MCP_INSTRUCTIONS` | | MCP server identity and endpoint |
-| `MCP_AUTH_MODE` | `required` | `required` / `mixed` / `none` (dev) |
-| `MCP_UI_DIST_DIR` | `ui_dist` next to the app | MCP App bundles |
-| `AUTH_PROVIDER` | `oidc` | `oidc`, `jwt` or a custom provider |
+| `AUTH_ENABLE` | `true` | `false`: no login, a fixed developer user (dev only) |
+| `MCP_UI_DIR` | `ui` next to the app | The MCP Apps build from `mcp-app/` |
 | `OIDC_*` | | Identity provider (see authentication-and-authorization.md) |
-| `AUTH_*` | | OAuth proxy: signing key, lifetimes, redirect URIs, store |
-| `REDIS_URL` | | Redis for `AUTH_STORE=redis` or your own use (see [Redis](redis.md)) |
+| `AUTH_*` | | OAuth proxy: signing key, lifetimes, redirect URIs, consent |
+| `REDIS_*` | `localhost:6379` | Redis: sign-ins (unless `AUTH_ENABLE=false`), and your own use (see [Redis](redis.md)) |
 | `{PREFIX}_*` | | One set per API client (see api-clients.md) |

@@ -14,28 +14,30 @@ First release.
 - **Validation** of every tool and prompt call (data annotations, nested objects, `IValidatableObject`), returned as
   errors the model can fix.
 - **Auth:** OIDC proxy for any OIDC identity provider (dynamic client registration, PKCE, ID token + userinfo merge,
-  encrypted IdP tokens), consent page in the style of the FastMCP OAuth proxy, `jwt` resource-server provider,
-  extensible `IAuthProvider`, dev mode. Any MCP client can register: no redirect URI allow-list, only redirect URIs
-  unsafe for OAuth are refused (non-loopback `http`, `javascript:`, `data:`, `file:`). Scopes are defined in code
-  (`Core/Auth/AppScopes.cs`); clients get only the scopes they request. No IdP-specific role or group mapping: copy
-  any IdP claim with `OIDC_TOKEN_CLAIMS` and use it in a policy.
+  encrypted IdP tokens), consent page in the style of the FastMCP OAuth proxy, and `AUTH_ENABLE=false` for local
+  development (a fixed developer user, dev only). Any MCP client can register: no redirect URI allow-list, only
+  redirect URIs unsafe for OAuth are refused (non-loopback `http`, `javascript:`, `data:`, `file:`). Scopes are defined in code
+  (`Core/Auth/AppScopes.cs`); clients get only the scopes they request. No IdP-specific role or group mapping: put
+  any IdP claim in the token with an `ITokenClaimsEnricher` and use it in a policy.
 - **Users and claims:** `AppUser` in tools, services, middleware, endpoints and filters. `ISignInHandler` runs once
   per sign-in with the ID token and userinfo apart and the IdP access token: call your backend, store `SessionData`,
   or deny. `ITokenClaimsEnricher` shapes the server token at sign-in and on every refresh (protected claims can't be
   changed).
-- **Users sign in once:** rotating refresh tokens renew expired access tokens; every refresh extends the session and
-  the client registration; a 30-second reuse window (`AUTH_REFRESH_REUSE_SECONDS`) makes concurrent refreshes and
-  retries safe; sign-ins are stored in files by default (`AUTH_STORE=file`, a `/data` volume in Docker) so restarts
-  and deploys don't sign anyone out, or in Redis for several instances.
-- **MCP Apps UI** (`ui/`): ext-apps 2, React 19, Vite 8, Tailwind 4. One folder per view, shared host connection
-  (`useToolOutput`, `useCallTool`, `useMcpApp`), host theme tokens, zod-validated tool outputs, failed / cancelled
-  results shown in the view, dev sandbox with sample data (left out of production bundles), per-entry or full
-  builds. Sample `projects-dashboard` with drill-down through `list_projects`.
-- **Redis** (optional): one shared StackExchange.Redis 3 connection for the auth store and your own code;
-  `REDIS_URL` as a `redis://` / `rediss://` URL or a connection string (cluster, Sentinel, TLS); `IRedisConnectionFactory`
-  to connect any vendor with code (Azure Entra ID, AWS, GCP, client certificates); `redis` check in `GET /health`.
-- **Typed API clients** (`ApiClient` base) with env-configured auth (`bearer`, `api_key`, `basic`,
-  `client_credentials`, user token), retries, circuit breaker, timeouts, correlation ids.
+- **Users sign in once:** the server's access token expires with the IdP's; rotating refresh tokens renew it; every
+  refresh extends the session and the client registration; a 30-second reuse window makes concurrent refreshes and
+  retries safe; sign-ins are stored in Redis, so restarts and deploys don't sign anyone out and every instance shares
+  them.
+- **MCP Apps** (`mcp-app/`): a Suku project on the MCP Apps SDK 2 (React 19, Vite, Tailwind 4), one directory per
+  tool. The server reads `suku-manifest.json`, registers a `ui://` resource per entry and inlines its assets into
+  one document. Typed tool contract, host theme, fixtures with scenarios for `pnpm dev` (no server, no host).
+  Views for `show_projects_dashboard` (drill-down through `list_projects`), `search_users` and `search`.
+- **Redis** (holds the sign-ins of `AUTH_PROVIDER=oidc`): one shared StackExchange.Redis 3 connection for the auth
+  store and your own code; configured by parts (`REDIS_HOST` with one or several hosts, `REDIS_PORT`, `REDIS_USER`,
+  `REDIS_PASSWORD`, `REDIS_DATABASE`, `REDIS_SSL`, `REDIS_CLUSTER`); `IRedisConnectionFactory` to connect any vendor
+  with code (Azure Entra ID, AWS, GCP, client certificates); `redis` check in `GET /health`.
+- **Typed API clients** (`ApiClient` base): a base URL per client, the auth chosen at registration (`bearer`,
+  `api_key`, `basic`, `client_credentials`, the user's IdP token) with its credentials from the environment, retries,
+  circuit breaker, timeouts, correlation ids.
 - **Settings:** `.env` (DotNetEnv) plus typed settings validated at startup; `APP_PORT`, `APP_URL`; dual-stack
   listening (`localhost`, `127.0.0.1`, `[::1]`); startup logs the public URL; minimal JSON server info at `/`.
 - **Dev loop:** `dotnet watch` and `pnpm run watch`; rebuilt MCP App bundles are served without a restart.

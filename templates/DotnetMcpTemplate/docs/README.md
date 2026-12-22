@@ -2,7 +2,7 @@
 
 - **[Development guides](development/README.md)**: how to run, build, connect, secure and test the server,
   organized by task.
-- **[UI workspace](../ui/README.md)**: building MCP App views.
+- **[MCP App views](../mcp-app/README.md)**: building the views in `mcp-app/`.
 - **Architecture decisions** (`adr/`): why the code is shaped this way.
 
 | ADR | Decision |

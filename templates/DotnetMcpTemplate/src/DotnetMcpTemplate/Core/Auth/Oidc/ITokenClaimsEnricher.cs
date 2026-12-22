@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace DotnetMcpTemplate.Core.Auth.Oidc;
 
 /// <summary>
-/// Shapes the claims of the server's access token (AUTH_PROVIDER=oidc). Runs every time a token is built: at sign-in
+/// Shapes the claims of the server's access token. Runs every time a token is built: at sign-in
 /// and on every refresh, so values you look up (roles from your database, a tenant, a plan) stay current within one
 /// access-token lifetime. Register as many as you like, in order:
 /// <c>services.AddScoped&lt;ITokenClaimsEnricher, MyEnricher&gt;()</c>. Each runs in a DI scope, so it can use
@@ -63,7 +63,7 @@ public sealed class TokenClaimsContext(
     /// <summary>The validated ID token's claims from sign-in, exactly as the IdP sent them.</summary>
     public JsonObject? IdToken { get; } = idToken;
 
-    /// <summary>The userinfo response from sign-in, or null when it wasn't called.</summary>
+    /// <summary>The userinfo response from sign-in, or null when OIDC_USERINFO=false.</summary>
     public JsonObject? UserInfo { get; } = userInfo;
 
     /// <summary>ID token and userinfo combined: userinfo wins for the same claim, protocol claims removed.</summary>

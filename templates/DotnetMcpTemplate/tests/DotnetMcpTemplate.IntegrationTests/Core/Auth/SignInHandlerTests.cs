@@ -68,7 +68,7 @@ public sealed class SignInHandlerTests(SignInHandlerTests.Factory factory) : ICl
         Backend.Reset();
     }
 
-    public sealed class Factory : OidcProxyServerFactory
+    public sealed class Factory : McpServerFactory
     {
         protected override void ConfigureTestServices(IServiceCollection services)
         {

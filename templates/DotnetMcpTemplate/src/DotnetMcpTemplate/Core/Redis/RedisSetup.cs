@@ -8,7 +8,7 @@ public static class RedisSetup
 {
     /// <summary>
     /// Registers the shared Redis connection: <see cref="RedisConnection"/>, <see cref="IConnectionMultiplexer"/> and a
-    /// "redis" check in GET /health. AUTH_STORE=redis calls it; call it yourself to use Redis in your own code.
+    /// "redis" check in GET /health. The oidc auth provider calls it; call it yourself to use Redis in your own code.
     /// Calling it more than once is harmless.
     /// </summary>
     public static IServiceCollection AddAppRedis(this IServiceCollection services, IConfiguration configuration)
@@ -28,7 +28,7 @@ public static class RedisSetup
     }
 
     /// <summary>
-    /// Uses your factory instead of the REDIS_URL default, e.g. for Azure Entra ID, AWS IAM or custom certificates.
+    /// Uses your factory instead of the REDIS_* default, e.g. for Azure Entra ID, AWS IAM or custom certificates.
     /// Works before or after <see cref="AddAppRedis"/>.
     /// </summary>
     public static IServiceCollection AddRedisConnectionFactory<TFactory>(this IServiceCollection services)

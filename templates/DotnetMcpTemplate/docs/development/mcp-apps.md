@@ -2,29 +2,51 @@
 
 MCP Apps let a tool show an interactive UI in the conversation. Three parts:
 
-1. **Bundle**: `ui/` builds one self-contained HTML per entry into `src/DotnetMcpTemplate/ui_dist/<entry>.html`
-   (`pnpm run build` for all, `pnpm run build <entry>` for one).
-2. **Resource**: `Capabilities/Resources/UiResources.cs` serves it as `ui://<entry>` with MIME type `text/html;profile=mcp-app`
-   (`Core/Mcp/Apps/UiBundles.cs` reads it from `ui_dist/` in the content root, cached outside dev;
-   `MCP_UI_DIST_DIR` overrides the folder).
-3. **Tool link**: `[McpAppUi(ResourceUri = "ui://<entry>")]` on the tool. The SDK's `WithMcpApps()` adds the
-   `_meta.ui.resourceUri` and advertises the extension. Return structured content (`UseStructuredContent = true`).
+1. **Build**: `mcp-app/` is a [Suku](https://github.com/code4mk/mcp-apps-suku) project, one directory per tool
+   under `src/tools/`. `pnpm build` writes `src/DotnetMcpTemplate/ui/`: a directory per entry plus
+   `suku-manifest.json`, which names each entry's resource URI and its assets in load order.
+2. **Resources**: `Core/Mcp/Apps/UiBundles.cs` reads the manifest at startup and registers one resource per
+   entry at the URI the manifest gives it (`ui://<app>/<entry>`), with MIME type `text/html;profile=mcp-app`.
+   Each asset is inlined into the document when it is read, because a host loads one document into a sandboxed
+   iframe; documents are cached outside dev. `MCP_UI_DIR` overrides the folder.
+3. **Tool link**: `[McpAppUi(ResourceUri = "ui://<app>/<entry>")]` on the tool. The SDK's `WithMcpApps()` adds
+   the `_meta.ui.resourceUri` and advertises the extension. Return structured content
+   (`UseStructuredContent = true`), and an object rather than an array.
 
-Clients without MCP Apps support still get the tool's normal result. A missing bundle returns:
-`UI bundle not found at .../ui_dist/<entry>.html. Run "pnpm install && pnpm run build" in ui/.`
+Clients without MCP Apps support still get the tool's normal result. When the UI has not been built, the server
+starts with no `ui://` resources and reading one says: `No suku-manifest.json in .../ui. Run "pnpm install &&
+pnpm build" in mcp-app/.`
 
-Resource `_meta.ui` options (CSP domains, borders) go in `[McpMeta("ui", "...json...")]`.
+Resource `_meta.ui` options (CSP domains, borders) go in `UiAppResources.From`, which sets them for every entry.
 
-## The view
+## The views
 
-`ui/` is React + Vite + Tailwind with `@modelcontextprotocol/ext-apps` 2.x. One folder per app in `ui/src/apps/`,
-a thin bootstrap per entry in `ui/src/entries/`, and a shared host connection (`useToolOutput<T>()`, `useCallTool()`,
-`useMcpApp()`). Tool outputs are validated with zod schemas that mirror the C# records. The sample `projects-dashboard` renders the `show_projects_dashboard` result and drills down by calling
-`list_projects` from the view, paged, without another model turn. Structure, patterns and "adding a view":
-[ui/README.md](../../ui/README.md).
+`mcp-app/` is React + Vite + Tailwind on `@code4mk-dev/mcp-suku-react`. One directory per tool in
+`src/tools/<entry>/`: `index.tsx` mounts, `view.tsx` renders, `mocks.ts` says which tool opened it. The
+server's responses are typed once in `src/contract.ts` (mirroring `Models/Responses`) and tied to tool names in
+`src/types.ts`, so a fixture that drifts from the server is a compile error.
 
-- Tools the view calls should use `UseStructuredContent = true`, so the view gets typed data, not text.
-- View calls go through the host with the user's token: auth and scope policies apply as usual.
-- A failed, cancelled or mismatched tool result shows its message in the view (never an endless spinner).
-- `pnpm dev` previews every view with sample data (`sandbox.ts`), no server needed.
-- `pnpm run build [entry ...]` builds all entries or only the named ones. CI fails if `ui_dist/` is out of date.
+| Entry | Opened by | Reads |
+| --- | --- | --- |
+| `projects` | `show_projects_dashboard` | `ProjectsSummary`, then `list_projects` per owner |
+| `users` | `search_users` | `PagedResult<UserDto>`, paging through `search_users` |
+| `search` | `search` | `SearchResults` |
+
+- **The tool already ran.** `useToolInvocation()` carries its result; calling the same tool on mount is a
+  wasted round trip and a visible flash of empty state. Call a tool when the reader does something.
+- `useMcpTool("<name>")` makes those calls. They go through the host with the user's token, so auth and scope
+  policies apply as usual, and a failure shows its message in the view rather than an endless spinner.
+- `pnpm dev` renders every view from the fixtures in `src/mocks/` with no server and no host, and an inspector
+  switches scenarios (`empty`, `slow`, `failing`, `standalone`, `dark`).
+- `pnpm build` rebuilds the committed output in `src/DotnetMcpTemplate/ui/`. CI fails if it is out of date, so
+  commit it with the UI change.
+
+## Adding a view
+
+1. `mcp-app/src/tools/<entry>/index.tsx` and `view.tsx` (copy an existing pair). The directory name is the
+   entry id, and `ui://<app>/<entry>` is its resource URI.
+2. Declare the tool in `src/types.ts` and add its fixture to `src/mocks/index.ts`.
+3. Put `[McpAppUi(ResourceUri = "ui://<app>/<entry>")]` on the tool that opens it.
+4. `pnpm build`, and commit `src/DotnetMcpTemplate/ui/` with your change.
+
+The resource itself needs no C# change: it comes from the manifest.
