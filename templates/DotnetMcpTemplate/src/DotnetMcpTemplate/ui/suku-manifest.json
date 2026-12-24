@@ -10,7 +10,7 @@
       "resourceUri": "ui://mcp-app/dashboard",
       "assets": [
         {
-          "path": "apps/dashboard/assets/index-Dt0AiLV3.js",
+          "path": "apps/dashboard/assets/index-ZnONtCcd.js",
           "type": "script"
         },
         {
@@ -25,7 +25,7 @@
       "resourceUri": "ui://mcp-app/posts",
       "assets": [
         {
-          "path": "apps/posts/assets/index-ngUXSQST.js",
+          "path": "apps/posts/assets/index-BBXUp3HB.js",
           "type": "script"
         },
         {
@@ -40,7 +40,7 @@
       "resourceUri": "ui://mcp-app/search",
       "assets": [
         {
-          "path": "apps/search/assets/index-BbTHRmGM.js",
+          "path": "apps/search/assets/index-Di2fref4.js",
           "type": "script"
         },
         {
@@ -55,7 +55,7 @@
       "resourceUri": "ui://mcp-app/users",
       "assets": [
         {
-          "path": "apps/users/assets/index-CBnFiMIZ.js",
+          "path": "apps/users/assets/index-DdJ1Dy4a.js",
           "type": "script"
         },
         {
