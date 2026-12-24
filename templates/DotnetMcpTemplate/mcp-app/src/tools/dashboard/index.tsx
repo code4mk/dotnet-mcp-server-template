@@ -2,4 +2,4 @@ import { mount } from "@/shared/mount.jsx";
 
 import { Dashboard } from "./view.jsx";
 
-mount(<Dashboard />);
+mount("show_dashboard", <Dashboard />);
