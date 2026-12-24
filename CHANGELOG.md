@@ -1,5 +1,45 @@
 # Changelog
 
+## [4.0.0] - 2026-12-24
+
+Breaking in two places that do not affect a project already generated: a setting is gone, and the MCP Apps
+workspace moves to Suku 3. The reason to take this release is the first item — on some hosts, every MCP App
+in 3.0.0 renders empty.
+
+### Fixed
+
+- **MCP Apps showed no data on hosts that do not send `toolInfo`.** A host delivers a view's first screenful
+  in two messages: the result as `ui/notifications/tool-result`, and the identity of the call that produced
+  it in `hostContext.toolInfo`. The spec marks `toolInfo` optional. Suku 2 required it, so on a host that
+  omitted it `useToolInvocation()` returned null while holding the result, and all four views fell through
+  to "No data was passed to this view" with a correct server on the wire. Fixed upstream in Suku 3, where an
+  invocation is reported on evidence that a call happened rather than proof of which call it was. Nothing in
+  the C# changed: the tool's `_meta.ui.resourceUri`, the `text/html;profile=mcp-app` resource and the
+  structured content were right all along.
+
+### Changed
+
+- **`mcp-app/` requires `@code4mk-dev/mcp-suku-*` 3.** `SukuInvocation.tool` and `toolName` are now
+  `Tool | undefined` and `string | undefined`, because a host may never name the call. No view here switches
+  on the name, so none needed changing — but a project that added one needs a `default` branch, or better,
+  should read `invocation.result` and ignore the name. Run `pnpm install && pnpm build` in `mcp-app/`.
+
+### Removed
+
+- **`MCP_INSTRUCTIONS`**, with the `Instructions` setting and the assignment to `ServerInstructions`. The
+  server no longer sends instructions to clients: `initialize` answers with `capabilities`, `protocolVersion`
+  and `serverInfo` and nothing else. It is one line in `McpSetup.cs` to put back, hardcoded or behind a new
+  setting.
+- **Two blank keys in `.env.example`**, `MCP_INSTRUCTIONS=` and `MCP_UI_DIR=`. Both were optional and both
+  already meant, when empty, exactly what an absent key means. `MCP_UI_DIR` is still described in
+  `configuration-and-environments.md` and `mcp-apps.md`.
+
+### Fixed in the docs
+
+- The quick start told a new user to set `MCP_AUTH_MODE`, which 2.0 replaced with `AUTH_ENABLE`. Setting the
+  retired name left authentication on, so the first run promised without an identity provider answered every
+  request with a 401 and nothing named the key that would have turned it off.
+
 ## [3.0.0] - 2026-12-22
 
 Breaking. The tool surface is smaller and renamed, one scope is renamed, and two resources and a prompt change

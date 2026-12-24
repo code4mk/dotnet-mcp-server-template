@@ -51,10 +51,9 @@ reads one. **Commit the build with your change** — CI fails when it is stale.
 read `useToolInvocation()`. Calling the same tool again on mount is a redundant round trip and the most common
 mistake. `useMcpTool()` is for what the reader asks for: a filter, a page, a refresh.
 
-**`index.tsx` names its tool**: `mount("list_users", <Users />)`. The host sends the result as one message
-and the tool's identity as another, and the spec makes the identity optional. `src/shared/invocation.ts`
-buffers the result and uses the name from `mount`, so a host that omits `hostContext.toolInfo` no longer
-leaves every view reporting that it was passed no data.
+**Do not switch on `invocation.toolName`** unless one view really serves several tools. The spec makes the
+host's `toolInfo` optional, so the name can be `undefined` while the result is present. Read
+`invocation.result`.
 
 **Fixtures are committed source.** Never put real credentials, tokens or customer data in `src/mocks`.
 

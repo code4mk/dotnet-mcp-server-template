@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@code4mk-dev/mcp-suku-core':
-        specifier: ^2.0.1
-        version: 2.0.2(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))
+        specifier: ^3.0.0
+        version: 3.0.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))
       '@code4mk-dev/mcp-suku-react':
-        specifier: ^2.0.1
-        version: 2.0.2(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1)
+        specifier: ^3.0.0
+        version: 3.0.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -22,11 +22,11 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@code4mk-dev/mcp-suku-mock':
-        specifier: ^2.0.1
-        version: 2.0.2(@code4mk-dev/mcp-suku-react@2.0.2(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1))(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1)
+        specifier: ^3.0.0
+        version: 3.0.0(@code4mk-dev/mcp-suku-react@3.0.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1))(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1)
       '@code4mk-dev/mcp-suku-vite':
-        specifier: ^2.0.1
-        version: 2.0.2(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0))
+        specifier: ^3.0.0
+        version: 3.0.0(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0))
       '@modelcontextprotocol/ext-apps':
         specifier: ^2.2.0
         version: 2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
@@ -153,16 +153,16 @@ packages:
     resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
 
-  '@code4mk-dev/mcp-suku-core@2.0.2':
-    resolution: {integrity: sha512-gPZgmz0f3bxmsBXdKLu/NKiaE9KV3kXzhlJAZoN7M5HntEb0lGHJfwg7AfTVTEc7yIHQK0VOKwg9f3qAUx8+8Q==}
+  '@code4mk-dev/mcp-suku-core@3.0.0':
+    resolution: {integrity: sha512-GRfUvsyF0EIr0mK0sK1RMbxnsDzEr4PDB5ABoS+yrosvSdo+0S4ujMBOQJpigr1GJ8uzm8sNbOUFQuaTk+r7DQ==}
     peerDependencies:
       '@modelcontextprotocol/client': ^2.0.0
       '@modelcontextprotocol/ext-apps': ^2.0.0
 
-  '@code4mk-dev/mcp-suku-mock@2.0.2':
-    resolution: {integrity: sha512-uFZ4IZvNW1n29A9MFChbMNiKhOqDIOnD2tnIFAyTrnpqVTQI66DeemomcQo3egqE54dtatru8wNtD8BZtSGrmA==}
+  '@code4mk-dev/mcp-suku-mock@3.0.0':
+    resolution: {integrity: sha512-d8liSxOvNLC7N1hRfyNxqr1jXsbKfo13CphXurmBOJcFVHpfvb8vr5j0NWNUrybUI4yCLYkelxKZs9j4dkdJEA==}
     peerDependencies:
-      '@code4mk-dev/mcp-suku-react': ^2.0.2
+      '@code4mk-dev/mcp-suku-react': ^3.0.0
       react: ^18.0.0 || ^19.0.0
     peerDependenciesMeta:
       '@code4mk-dev/mcp-suku-react':
@@ -170,15 +170,15 @@ packages:
       react:
         optional: true
 
-  '@code4mk-dev/mcp-suku-react@2.0.2':
-    resolution: {integrity: sha512-lx1SEC138X4N3ogZpsYBya2fEfM8splhPZl9b8n+PywTRbz2dZ/EePmCLOP/1UyoON36BIToMnENgteGzVt0Hw==}
+  '@code4mk-dev/mcp-suku-react@3.0.0':
+    resolution: {integrity: sha512-TnAnBof3qyvmv/uGPm0x01v+13seVt1lVGDalN6OjLQWhTT8Gyl4CDDDh4kNfELem4e6UhJUrABPrO1CEZGHFg==}
     peerDependencies:
       '@modelcontextprotocol/client': ^2.0.0
       '@modelcontextprotocol/ext-apps': ^2.0.0
       react: ^18.0.0 || ^19.0.0
 
-  '@code4mk-dev/mcp-suku-vite@2.0.2':
-    resolution: {integrity: sha512-O00xIF4xIVfOIbshl0ygZTAkmo4dJGFce2scqgjPNyG9foHsf8RaCCs2+lpZRxiw1sEwF44NReiRVNhjPtSdKA==}
+  '@code4mk-dev/mcp-suku-vite@3.0.0':
+    resolution: {integrity: sha512-Zg85giXlicgC2llepi1hxI9RspoZsZnGWHoREygejdX2IP2IWF4H6pMu8YvLHaGwM+ZhOjWPFNNtJ8Ksu6T/bw==}
     hasBin: true
     peerDependencies:
       vite: ^5.0.0 || ^6.0.0 || ^7.0.0
@@ -1399,29 +1399,29 @@ snapshots:
       '@babel/helper-string-parser': 7.29.20
       '@babel/helper-validator-identifier': 7.29.20
 
-  '@code4mk-dev/mcp-suku-core@2.0.2(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))':
+  '@code4mk-dev/mcp-suku-core@3.0.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))':
     dependencies:
       '@modelcontextprotocol/client': 2.6.0
       '@modelcontextprotocol/ext-apps': 2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
 
-  '@code4mk-dev/mcp-suku-mock@2.0.2(@code4mk-dev/mcp-suku-react@2.0.2(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1))(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1)':
+  '@code4mk-dev/mcp-suku-mock@3.0.0(@code4mk-dev/mcp-suku-react@3.0.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1))(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1)':
     dependencies:
-      '@code4mk-dev/mcp-suku-core': 2.0.2(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))
+      '@code4mk-dev/mcp-suku-core': 3.0.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))
     optionalDependencies:
-      '@code4mk-dev/mcp-suku-react': 2.0.2(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1)
+      '@code4mk-dev/mcp-suku-react': 3.0.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1)
       react: 19.3.1
     transitivePeerDependencies:
       - '@modelcontextprotocol/client'
       - '@modelcontextprotocol/ext-apps'
 
-  '@code4mk-dev/mcp-suku-react@2.0.2(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1)':
+  '@code4mk-dev/mcp-suku-react@3.0.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react@19.3.1)':
     dependencies:
-      '@code4mk-dev/mcp-suku-core': 2.0.2(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))
+      '@code4mk-dev/mcp-suku-core': 3.0.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/ext-apps@2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))
       '@modelcontextprotocol/client': 2.6.0
       '@modelcontextprotocol/ext-apps': 2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       react: 19.3.1
 
-  '@code4mk-dev/mcp-suku-vite@2.0.2(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0))':
+  '@code4mk-dev/mcp-suku-vite@3.0.0(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0))':
     dependencies:
       vite: 6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)
 

@@ -35,11 +35,10 @@ server's responses are typed once in `src/contract.ts` (mirroring `Models/Respon
 
 - **The tool already ran.** `useToolInvocation()` carries its result; calling the same tool on mount is a
   wasted round trip and a visible flash of empty state. Call a tool when the reader does something.
-- **`index.tsx` names the tool it renders**: `mount("list_users", <Users />)`. The host splits a call in
-  two — the result arrives as a notification, the tool's identity in `hostContext.toolInfo` — and `toolInfo`
-  is optional in the spec. Hosts that leave it out used to make every view fall through to "No data was
-  passed to this view" while the data was sitting in the notification. `src/shared/invocation.ts` buffers
-  the notifications and supplies the name from here, so the view no longer depends on an optional field.
+- **Read the result, not the tool's name.** A host sends the result as a notification and the call's
+  identity in `hostContext.toolInfo`, which the spec marks optional — so `invocation.toolName` may be
+  `undefined` while `invocation.result` is exactly what you expect. Suku 3 reports the invocation either
+  way; before it, a host that omitted `toolInfo` left every view showing its empty state.
 - `useMcpTool("<name>")` makes those calls. They go through the host with the user's token, so auth and scope
   policies apply as usual, and a failure shows its message in the view rather than an endless spinner.
 - `pnpm dev` renders every view from the fixtures in `src/mocks/` with no server and no host, and an inspector
@@ -50,8 +49,7 @@ server's responses are typed once in `src/contract.ts` (mirroring `Models/Respon
 ## Adding a view
 
 1. `mcp-app/src/tools/<entry>/index.tsx` and `view.tsx` (copy an existing pair). The directory name is the
-   entry id, and `ui://<app>/<entry>` is its resource URI. `index.tsx` passes the opening tool's MCP name to
-   `mount`; it is checked against `SukuToolMap`, so a typo is a compile error.
+   entry id, and `ui://<app>/<entry>` is its resource URI.
 2. Declare the tool in `src/types.ts`, in both the `SukuToolMap` and the `AssertToolsTyped` union, and add
    its fixture to `src/mocks/index.ts`. A tool missing from the union still compiles; it just stops being
    type-checked, which is the one failure that file exists to prevent.
