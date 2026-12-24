@@ -27,10 +27,6 @@ public static class McpSetup
             .Configure<McpSettings>((options, settings) =>
             {
                 options.ServerInfo = new Implementation { Name = settings.ServerName, Version = AppVersion.Current };
-                if (!string.IsNullOrWhiteSpace(settings.Instructions))
-                {
-                    options.ServerInstructions = settings.Instructions;
-                }
             });
 
         services.AddMcpServer()

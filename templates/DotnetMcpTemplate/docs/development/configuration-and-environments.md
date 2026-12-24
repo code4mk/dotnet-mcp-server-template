@@ -31,7 +31,7 @@ Settings that only apply when a feature is on (`OidcSettings` and `OidcProxySett
 | `APP_ENV` | `dev` | Environment |
 | `APP_PORT` | `5080` | Listening port (also Docker) |
 | `APP_URL` | `http://localhost:${APP_PORT}` | Public URL; token audience and issuer. Set it behind a proxy |
-| `MCP_SERVER_NAME`, `MCP_PATH`, `MCP_INSTRUCTIONS` | | MCP server identity and endpoint |
+| `MCP_SERVER_NAME`, `MCP_PATH` | | MCP server identity and endpoint |
 | `AUTH_ENABLE` | `true` | `false`: no login, a fixed developer user (dev only) |
 | `MCP_UI_DIR` | `ui` next to the app | The MCP Apps build from `mcp-app/` |
 | `OIDC_*` | | Identity provider (see authentication-and-authorization.md) |

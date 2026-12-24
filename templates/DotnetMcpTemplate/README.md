@@ -63,7 +63,7 @@ is reported by variable name.
 | `APP_ENV` | `dev` | `dev`, `stage` or `prod` |
 | `APP_PORT` | `5080` | Listening port (IPv4 and IPv6: `localhost`, `127.0.0.1`, `[::1]`) |
 | `APP_URL` | `http://localhost:{APP_PORT}` | Public URL; set it behind a reverse proxy |
-| `MCP_SERVER_NAME`, `MCP_PATH`, `MCP_INSTRUCTIONS` | | Server identity and endpoint |
+| `MCP_SERVER_NAME`, `MCP_PATH` | | Server identity and endpoint |
 | `AUTH_ENABLE` | `true` | `false` signs in a fixed developer user instead (dev only) |
 | `OIDC_*` | | Identity provider: discovery URL, client id and secret, scopes, claims |
 | `AUTH_*` | | Token signing key and lifetimes, allowed redirect URIs, consent |
