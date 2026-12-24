@@ -48,7 +48,7 @@ correctly.
 dotnet new install Code4mk.McpServer.Template
 dotnet new code4mk-mcp -n Acme.Mcp -o acme-mcp
 cd acme-mcp
-cp .env.example .env                   # set MCP_AUTH_MODE=none for a first run without an identity provider
+cp .env.example .env                   # set AUTH_ENABLE=false for a first run without an identity provider
 dotnet watch --project src/Acme.Mcp    # → Server running at http://localhost:5080
 npx @modelcontextprotocol/inspector    # Streamable HTTP → http://localhost:5080/mcp
 ```
@@ -56,7 +56,7 @@ npx @modelcontextprotocol/inspector    # Streamable HTTP → http://localhost:50
 `-n` is the .NET name (PascalCase), `-o` the folder. Namespaces, the solution, Docker names and GUIDs follow it.
 
 **Connect a real identity provider:** register one web app with redirect URI `http://localhost:5080/oauth/callback`,
-then set `OIDC_DISCOVERY_URL`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in `.env` and `MCP_AUTH_MODE=required`.
+then set `OIDC_DISCOVERY_URL`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` in `.env` and `AUTH_ENABLE=true`.
 Add the server in Claude (Settings → Connectors → Add custom connector) and it opens your login page.
 
 ## What you get
